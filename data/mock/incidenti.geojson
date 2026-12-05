@@ -1,0 +1,84 @@
+{
+  "type": "FeatureCollection",
+  "name": "incidenti (dati di esempio)",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [11.50, 43.625] },
+      "properties": {
+        "fonte": "autostrade_per_l_italia",
+        "categoria": "incidente",
+        "tipo": "coda",
+        "gravita": "media",
+        "inizio": "2026-12-04T07:40:00+01:00",
+        "fine": "2026-12-04T13:00:00+01:00",
+        "descrizione": "A1 Incisa - Valdarno: coda di 6 km per veicolo in panne"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "LineString", "coordinates": [[10.385, 43.66], [10.37, 43.62], [10.355, 43.58]] },
+      "properties": {
+        "fonte": "cciss",
+        "categoria": "incidente",
+        "tipo": "cantiere",
+        "gravita": "bassa",
+        "inizio": "2026-11-20T00:00:00+01:00",
+        "fine": "2026-12-20T00:00:00+01:00",
+        "descrizione": "A12 Pisa - Livorno: cantiere con restringimento di carreggiata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [12.57, 44.06] },
+      "properties": {
+        "fonte": "autostrade_per_l_italia",
+        "categoria": "incidente",
+        "tipo": "rallentamento",
+        "gravita": "bassa",
+        "inizio": "2026-12-04T08:15:00+01:00",
+        "fine": "2026-12-04T11:00:00+01:00",
+        "descrizione": "A14 Rimini Nord: rallentamenti per traffico intenso"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [10.99, 45.42] },
+      "properties": {
+        "fonte": "cciss",
+        "categoria": "incidente",
+        "tipo": "incidente",
+        "gravita": "blocco",
+        "inizio": "2026-12-04T06:50:00+01:00",
+        "fine": "2026-12-04T14:00:00+01:00",
+        "descrizione": "A4 Verona Sud: incidente tra mezzi pesanti, carreggiata chiusa verso Venezia"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "LineString", "coordinates": [[12.13, 43.95], [12.11, 43.88], [12.10, 43.80]] },
+      "properties": {
+        "fonte": "cciss",
+        "categoria": "incidente",
+        "tipo": "chiusura",
+        "gravita": "blocco",
+        "inizio": "2026-12-01T00:00:00+01:00",
+        "fine": "2026-12-15T00:00:00+01:00",
+        "descrizione": "E45 tra Mercato Saraceno e Sarsina: chiusura per verifiche su viadotto"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [9.27, 45.52] },
+      "properties": {
+        "fonte": "tomtom",
+        "categoria": "incidente",
+        "tipo": "incidente",
+        "gravita": "media",
+        "inizio": "2026-12-04T08:05:00+01:00",
+        "fine": "2026-12-04T10:30:00+01:00",
+        "descrizione": "Tangenziale Est di Milano: incidente, corsia di sorpasso chiusa"
+      }
+    }
+  ]
+}

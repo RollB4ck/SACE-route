@@ -1,0 +1,86 @@
+{
+  "type": "FeatureCollection",
+  "name": "meteo (dati di esempio)",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[10.95, 44.28], [11.55, 44.30], [11.62, 44.05], [11.45, 43.93], [11.02, 43.95], [10.92, 44.12], [10.95, 44.28]]]
+      },
+      "properties": {
+        "fonte": "meteoalarm",
+        "categoria": "meteo",
+        "tipo": "neve_ghiaccio",
+        "gravita": "alta",
+        "inizio": "2026-12-04T06:00:00+01:00",
+        "fine": "2026-12-06T12:00:00+01:00",
+        "descrizione": "Allerta arancione per neve e ghiaccio sull'Appennino tosco-emiliano (valico A1)"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[10.00, 44.20], [10.55, 44.22], [10.60, 44.42], [10.20, 44.48], [9.95, 44.38], [10.00, 44.20]]]
+      },
+      "properties": {
+        "fonte": "protezione_civile",
+        "categoria": "meteo",
+        "tipo": "allerta_idrogeologica",
+        "gravita": "media",
+        "inizio": "2026-12-04T12:00:00+01:00",
+        "fine": "2026-12-05T12:00:00+01:00",
+        "descrizione": "Allerta gialla idrogeologica in Lunigiana e Garfagnana"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[10.05, 44.98], [11.05, 44.98], [11.10, 45.22], [10.10, 45.25], [10.05, 44.98]]]
+      },
+      "properties": {
+        "fonte": "open_meteo",
+        "categoria": "meteo",
+        "tipo": "nebbia",
+        "gravita": "media",
+        "inizio": "2026-12-04T18:00:00+01:00",
+        "fine": "2026-12-05T10:00:00+01:00",
+        "descrizione": "Nebbia fitta prevista nella bassa pianura tra Cremona e Mantova (visibilita < 100 m)"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[13.95, 41.90], [14.40, 41.92], [14.45, 42.15], [14.05, 42.20], [13.95, 41.90]]]
+      },
+      "properties": {
+        "fonte": "open_meteo",
+        "categoria": "meteo",
+        "tipo": "vento_forte",
+        "gravita": "bassa",
+        "inizio": "2026-12-04T09:00:00+01:00",
+        "fine": "2026-12-05T21:00:00+01:00",
+        "descrizione": "Raffiche di vento fino a 60 km/h nella conca di Sulmona"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[14.20, 40.62], [14.85, 40.60], [14.90, 40.95], [14.35, 41.02], [14.15, 40.85], [14.20, 40.62]]]
+      },
+      "properties": {
+        "fonte": "protezione_civile",
+        "categoria": "meteo",
+        "tipo": "allerta_idrogeologica",
+        "gravita": "blocco",
+        "inizio": "2026-12-04T00:00:00+01:00",
+        "fine": "2026-12-05T00:00:00+01:00",
+        "descrizione": "Allerta rossa idrogeologica: rischio esondazioni nell'area vesuviana e salernitana"
+      }
+    }
+  ]
+}
