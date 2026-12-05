@@ -6,15 +6,24 @@ Usa [Leaflet](https://leafletjs.com/) (già incluso in `lib/leaflet`, non serve 
 
 ## Come avviarla
 
-La pagina legge file GeoJSON con `fetch`, quindi va aperta tramite un piccolo server web e non con doppio clic su `index.html`. Dalla **cartella principale del repository** (non da `frontend/`, altrimenti `../data/mock` non è raggiungibile):
+La pagina legge file GeoJSON con `fetch`, quindi va aperta tramite un piccolo server web e non con doppio clic su `index.html`. Dalla cartella principale del repository:
 
 ```bash
-python3 -m http.server 8000
+python3 frontend/avvia_server.py
 ```
 
-Poi aprire <http://localhost:8000/frontend/>.
+Su Windows il comando può essere `python` o `py` al posto di `python3`.
 
-In alternativa, in VS Code: estensione *Live Server* avviata dalla cartella principale.
+Lo script apre da solo il browser su <http://localhost:8000/frontend/>; per fermarlo si preme `Ctrl+C`. Rispetto a `python3 -m http.server`:
+- dice al browser di **non tenere in cache** i file, quindi dopo ogni aggiornamento del codice basta ricaricare la pagina;
+- serve sempre la cartella giusta, da qualunque cartella venga lanciato;
+- se la porta 8000 è occupata usa la successiva.
+
+Opzioni: `--porta 8001` per scegliere la porta, `--no-browser` per non aprire il browser.
+
+Se una volta si è aperta la pagina con un altro server, il browser può avere ancora in cache i file vecchi. In quel caso serve un'ultima ricarica forzata (`Ctrl+F5`, su Mac `Cmd+Shift+R`) oppure una finestra in incognito.
+
+In alternativa funzionano anche `python3 -m http.server 8000` dalla cartella principale (ma con il problema della cache) o l'estensione *Live Server* di VS Code.
 
 ## Serve scaricare OpenStreetMap?
 
@@ -90,6 +99,7 @@ frontend/
   lib/leaflet/        Leaflet 1.9.4 (licenza BSD-2)
   tests/              test automatici della logica
   package.json        serve solo per lanciare i test
+  avvia_server.py     server locale senza cache per provare la pagina
 data/mock/
   meteo.geojson       zone meteo di esempio (formato del modulo B)
   incidenti.geojson   eventi di traffico di esempio (formato del modulo C)
