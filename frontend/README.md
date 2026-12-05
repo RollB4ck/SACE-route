@@ -58,7 +58,7 @@ Dai risultati puoi stampare un **report PDF** (pulsante "Report PDF", poi "Salva
 Se il motore di routing non indica il consigliato, lo calcola la pagina (`valutaPercorsi` in `js/data.js`):
 
 1. **Quali rischi tocca ogni percorso**: una zona meteo conta se il percorso la attraversa, un evento di traffico se è entro 1,5 km (`incidentBufferKm`).
-2. **Finestra temporale**: per ogni rischio si stima l'ora in cui il mezzo passa da lì (partenza + frazione del percorso × durata). Il rischio conta solo se in quel momento è attivo (`inizio` ≤ passaggio ≤ `fine`).
+2. **Finestra temporale**: per ogni rischio si stima l'ora in cui il mezzo passa da lì: partenza + tempo di guida fino a quel punto + pause e riposi già fatti (`minutiAllaFrazione`). Il rischio conta solo se in quel momento è attivo (`inizio` ≤ passaggio ≤ `fine`).
 3. **Ordine**: meno blocchi, poi meno rischi `alta`, poi meno rischi `media` (i rischi `bassa` sono solo informativi), poi meno CO2, poi meno tempo, poi meno km.
 4. Il primo è il consigliato. Per gli altri il motivo dello scarto è il primo criterio su cui perdono.
 
@@ -81,10 +81,12 @@ Lo scenario Milano → Roma mostra le priorità in azione:
 | Partenza | A1 | Tirrenica | Adriatica |
 |---|---|---|---|
 | 4/12 ore 8:00 | scartata: neve sul valico (alta) | **consigliata** | scartata: +70 kg CO2 |
-| 6/12 ore 8:00 | scartata: si passa sul valico alle 9:30, l'allerta finisce alle 12 | **consigliata** | scartata: CO2 |
-| 6/12 ore 10:00 | **consigliata**: al passaggio l'allerta è finita | scartata: CO2 | scartata: CO2 |
+| 6/12 ore 8:00 | scartata: si passa sul valico verso le 11:10, l'allerta finisce alle 12 | **consigliata** | scartata: CO2 |
+| 6/12 ore 10:00 | **consigliata**: si passa sul valico verso le 13:10, l'allerta è finita | scartata: CO2 | scartata: CO2 |
 
-Le geometrie sono approssimate (pochi punti lungo le autostrade), quindi con le strade reali di OSRM alcuni incidenti di esempio possono risultare a più di 1,5 km dalla strada.
+`percorsi.geojson` è scritto a mano: non lo genera nessun programma. Le geometrie sono pochi punti lungo le autostrade, quindi con le strade reali di OSRM alcuni incidenti di esempio possono risultare a più di 1,5 km dalla strada. Km e CO2 sono stime plausibili.
+
+Per ogni percorso il file contiene anche `durata_auto_min`, il tempo di un'auto (quello che darebbe OSRM). Da questo la pagina ricalcola tempi e soste per il veicolo scelto con le stesse regole usate per OSRM. I valori `durata_min`, `guida_min`, `soste_min` e `co2_kg` scritti nel file sono quelli dell'autoarticolato. Con un autoarticolato l'Adriatica (10h15' di guida) richiede un riposo notturno di 11 ore.
 
 ## Struttura
 

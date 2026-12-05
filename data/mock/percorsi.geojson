@@ -1,6 +1,6 @@
 {
   "type": "FeatureCollection",
-  "name": "percorsi (dati di esempio: Milano -> Roma, autoarticolato 40 t)",
+  "name": "percorsi (dati di esempio: Milano -> Roma; durata_min, guida_min, soste_min e co2_kg per un autoarticolato 40 t)",
   "features": [
     {
       "type": "Feature",
@@ -19,7 +19,10 @@
         "id": "a1",
         "nome": "A1 Autostrada del Sole",
         "km": 575,
-        "durata_min": 390,
+        "durata_auto_min": 345,
+        "durata_min": 538,
+        "guida_min": 493,
+        "soste_min": 45,
         "co2_kg": 545
       }
     },
@@ -40,7 +43,10 @@
         "id": "tirrenica",
         "nome": "A7 / A12 / Aurelia (Tirrenica)",
         "km": 652,
-        "durata_min": 455,
+        "durata_auto_min": 400,
+        "durata_min": 649,
+        "guida_min": 559,
+        "soste_min": 90,
         "co2_kg": 595
       }
     },
@@ -61,7 +67,10 @@
         "id": "adriatica",
         "nome": "A14 / A24 (Adriatica)",
         "km": 718,
-        "durata_min": 470,
+        "durata_auto_min": 430,
+        "durata_min": 1365,
+        "guida_min": 615,
+        "soste_min": 750,
         "co2_kg": 665
       }
     }

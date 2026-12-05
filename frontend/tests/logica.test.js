@@ -14,6 +14,8 @@ import {
   osrmToFeatures,
   parseCoordinate,
   attivoDurante,
+  minutiAllaFrazione,
+  percorsiEsempio,
 } from "../js/data.js";
 
 const mock = (file) => JSON.parse(readFileSync(new URL(`../../data/mock/${file}`, import.meta.url)));
@@ -21,7 +23,7 @@ const rischiMock = () => [
   ...validaRischi(mock("meteo.geojson"), "meteo").features,
   ...validaRischi(mock("incidenti.geojson"), "incidenti").features,
 ];
-const percorsiMock = () => mock("percorsi.geojson").features;
+const percorsiMock = () => percorsiEsempio(mock("percorsi.geojson"), { veicolo: "autoarticolato", carico: "generico" });
 const ordine = (valutati) => valutati.map((p) => p.properties.id);
 
 /* ---------- geometria ---------- */
@@ -161,4 +163,32 @@ test("coordinate scritte a mano", () => {
   assert.deepEqual(parseCoordinate("45.46, 9.19"), { lat: 45.46, lon: 9.19, nome: "45.46000, 9.19000" });
   assert.equal(parseCoordinate("Milano"), null);
   assert.equal(parseCoordinate("95, 9"), null);
+});
+
+/* ---------- scenario di esempio e ora di passaggio ---------- */
+
+test("scenario di esempio: tempi coerenti con il modello del camion", () => {
+  const file = mock("percorsi.geojson").features;
+  const ricalcolati = percorsiMock();
+  for (let i = 0; i < file.length; i++) {
+    for (const campo of ["durata_min", "guida_min", "soste_min", "co2_kg"]) {
+      assert.equal(ricalcolati[i].properties[campo], file[i].properties[campo], `${file[i].properties.id}.${campo}`);
+    }
+  }
+});
+
+test("scenario di esempio: il furgone va alla velocità dell'auto e senza soste", () => {
+  const furgone = percorsiEsempio(mock("percorsi.geojson"), { veicolo: "furgone", carico: "generico" });
+  assert.deepEqual(furgone.map((p) => p.properties.durata_min), [345, 400, 430]);
+  assert.ok(furgone.every((p) => p.properties.soste_min === 0));
+});
+
+test("ora di passaggio: conta le pause e il riposo già fatti", () => {
+  const p = { durata_min: 1365, guida_min: 615, soste_min: 750 }; // Adriatica: 2 pause + 1 riposo
+  assert.equal(minutiAllaFrazione(0, p), 0);
+  assert.equal(minutiAllaFrazione(1, p), 1365);
+  assert.equal(minutiAllaFrazione(0.4, p), 246); // prima della prima pausa
+  assert.equal(minutiAllaFrazione(0.5, p), 307.5 + 45); // dopo una pausa
+  assert.equal(Math.round(minutiAllaFrazione(0.99, p)), Math.round(0.99 * 615 + 90 + 660)); // dopo il riposo notturno
+  assert.equal(minutiAllaFrazione(0.5, { durata_min: 600 }), 300); // senza dati di guida: uniforme
 });

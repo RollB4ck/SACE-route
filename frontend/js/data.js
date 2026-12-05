@@ -163,6 +163,25 @@ export function stimaTempi(km, durataAutoMin, veicolo) {
   return { durata: guida + soste, guida, soste };
 }
 
+// Minuti trascorsi dalla partenza quando il mezzo ha percorso la frazione f
+// (0 = partenza, 1 = arrivo) del percorso. Se si conoscono guida e soste,
+// conta le pause e i riposi già fatti a quel punto; altrimenti distribuisce
+// la durata in modo uniforme.
+export function minutiAllaFrazione(f, p) {
+  if (!p.guida_min || !p.soste_min) return f * (p.durata_min || 0);
+  const T = TEMPI_GUIDA;
+  const guida = f * p.guida_min;
+  let soste = 0;
+  for (let inizio = 0; inizio < guida; inizio += T.guidaGiornalieraMin) {
+    const fineGiornata = Math.min(inizio + T.guidaGiornalieraMin, p.guida_min);
+    for (let t = inizio + T.guidaContinuaMin; t < fineGiornata && t < guida; t += T.guidaContinuaMin) {
+      soste += T.pausaMin;
+    }
+    if (inizio + T.guidaGiornalieraMin < guida) soste += T.riposoGiornalieroMin;
+  }
+  return guida + soste;
+}
+
 /* ---------- percorsi ---------- */
 
 // Converte la risposta di OSRM nel formato dei percorsi usato dal frontend.
@@ -214,15 +233,27 @@ export async function loadRoutes(richiesta, modalita) {
     return osrmToFeatures(data, richiesta);
   }
 
-  // Scenario di esempio: la CO2 del file è per un autoarticolato, la si riscala.
   const data = await fetchJson(CONFIG.routing.esempio);
+  return percorsiEsempio(data, richiesta);
+}
+
+// Scenario di esempio: i valori del file sono per un autoarticolato.
+// Tempi e CO2 vengono ricalcolati per il veicolo e il carico scelti: i tempi
+// dal tempo di un'auto (durata_auto_min), come per OSRM.
+export function percorsiEsempio(data, richiesta) {
   const fattore =
     (VEICOLI[richiesta.veicolo].kgCo2PerKm / VEICOLI[VEICOLO_MOCK].kgCo2PerKm) *
     (1 + CARICHI[richiesta.carico].co2Extra);
-  return data.features.map((f) => ({
-    ...f,
-    properties: { ...f.properties, co2_kg: Math.round(f.properties.co2_kg * fattore) },
-  }));
+  return data.features.map((f) => {
+    const p = { ...f.properties, co2_kg: Math.round(f.properties.co2_kg * fattore) };
+    if (p.durata_auto_min) {
+      const tempi = stimaTempi(p.km, p.durata_auto_min, richiesta.veicolo);
+      p.durata_min = Math.round(tempi.durata);
+      p.guida_min = Math.round(tempi.guida);
+      p.soste_min = Math.round(tempi.soste);
+    }
+    return { ...f, properties: p };
+  });
 }
 
 /* ---------- valutazione e scelta ---------- */
@@ -345,16 +376,18 @@ export function valutaPercorsi(percorsi, rischiTutti, oraPartenza = null) {
   const valutati = percorsi.map((p, i) => {
     const properties = { ...p.properties, id: p.properties?.id ?? `percorso-${i + 1}` };
     const percorso = preparaPercorso(routeCoords(p.geometry));
-    const durataMs = (properties.durata_min || 0) * 60000;
     const rischi = [];
     const nonAttivi = [];
     for (const r of rischiTutti) {
       const tratto = riskSpanOnRoute(r.geometry, percorso, CONFIG.incidentBufferKm);
       if (!tratto) continue;
-      // ora di passaggio stimata: partenza + frazione del percorso x durata
+      // ora di passaggio stimata, tenendo conto delle soste già fatte
       const passaggio = t0 === null || isNaN(t0)
         ? null
-        : { da: t0 + tratto.da * durataMs, a: t0 + tratto.a * durataMs };
+        : {
+            da: t0 + minutiAllaFrazione(tratto.da, properties) * 60000,
+            a: t0 + minutiAllaFrazione(tratto.a, properties) * 60000,
+          };
       const voce = { ...r, passaggio };
       (attivoDurante(r, passaggio) ? rischi : nonAttivi).push(voce);
     }
