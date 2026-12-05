@@ -16,7 +16,7 @@
         <p>Il percorso più sicuro per il carico, con meno CO2</p>
       </div>
     </div>
-    <span class="mock-badge" title="Motore di routing e fonti dati non ancora collegati">Dati di esempio</span>
+    <span class="mock-badge" title="Le fonti meteo e traffico (moduli B e C) non sono ancora collegate">Rischi di esempio</span>
   </header>
 
   <main class="layout">
@@ -24,15 +24,20 @@
       <form id="form-percorso" class="form">
         <div class="campo">
           <label for="partenza">Partenza</label>
-          <input id="partenza" name="partenza" type="text" value="Milano" required autocomplete="off">
+          <input id="partenza" name="partenza" type="text" value="Milano" required autocomplete="off"
+                 placeholder="Città, indirizzo o coordinate (lat, lon)">
+          <small class="trovato" id="trovato-partenza"></small>
         </div>
         <div class="campo">
           <label for="destinazione">Destinazione</label>
-          <input id="destinazione" name="destinazione" type="text" value="Roma" required autocomplete="off">
+          <input id="destinazione" name="destinazione" type="text" value="Roma" required autocomplete="off"
+                 placeholder="Città, indirizzo o coordinate (lat, lon)">
+          <small class="trovato" id="trovato-destinazione"></small>
         </div>
         <div class="campo">
           <label for="ora_partenza">Data e ora di partenza</label>
           <input id="ora_partenza" name="ora_partenza" type="datetime-local">
+          <small class="suggerimento" id="nota-data"></small>
         </div>
         <div class="riga-campi">
           <div class="campo">
@@ -44,24 +49,34 @@
             <select id="carico" name="carico"></select>
           </div>
         </div>
+        <div class="campo">
+          <label for="modalita">Calcolo del percorso</label>
+          <select id="modalita" name="modalita"></select>
+        </div>
         <button type="submit">Calcola percorso</button>
+        <small class="suggerimento">Puoi anche scegliere i punti con il tasto destro sulla mappa e trascinare i segnaposto A e B.</small>
       </form>
 
+      <div id="avvisi-dati" aria-live="polite"></div>
       <div id="avvisi" aria-live="polite"></div>
       <section id="risultati" aria-live="polite"></section>
 
       <section class="criteri">
         <h2>Come viene scelto il percorso</h2>
         <ol>
-          <li><strong>Sicurezza del carico:</strong> si scartano le strade con blocchi o rischi alti, poi si preferiscono quelle con meno rischi medi.</li>
+          <li><strong>Sicurezza del carico:</strong> si scartano le strade con blocchi o rischi alti, poi si preferiscono quelle con meno rischi medi. Conta solo un rischio attivo quando il mezzo passa di lì.</li>
           <li><strong>Emissioni:</strong> tra i percorsi ugualmente sicuri vince quello con meno CO2 stimata.</li>
           <li><strong>Tempo e distanza:</strong> decidono solo a parità dei criteri precedenti.</li>
         </ol>
+        <p class="stato-dati" id="stato-dati"></p>
       </section>
     </aside>
 
     <div id="map" role="region" aria-label="Mappa dei percorsi e delle zone di rischio"></div>
   </main>
+
+  <!-- Riempito solo al momento della stampa (pulsante "Report PDF") -->
+  <section id="report" class="solo-stampa"></section>
 
   <script src="lib/leaflet/leaflet.js"></script>
   <script type="module" src="js/app.js"></script>

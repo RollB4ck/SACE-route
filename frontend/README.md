@@ -1,6 +1,8 @@
 # Frontend della mappa (A)
 
-Pagina web che mostra il percorso consigliato, le alternative scartate (con il motivo), le zone di rischio meteo e gli eventi di traffico. Usa [Leaflet](https://leafletjs.com/) (già incluso in `lib/leaflet`, non serve installare nulla) e lo sfondo di OpenStreetMap.
+Pagina web che calcola e mostra il percorso più sicuro e meno inquinante tra due località italiane qualsiasi. Sulla mappa ci sono il percorso consigliato, le alternative scartate (con il motivo), le zone di rischio meteo e gli eventi di traffico.
+
+Usa [Leaflet](https://leafletjs.com/) (già incluso in `lib/leaflet`, non serve installare nulla), lo sfondo di OpenStreetMap, [Nominatim](https://nominatim.org/) per trovare le località e [OSRM](https://project-osrm.org/) per calcolare le strade.
 
 ## Come avviarla
 
@@ -16,46 +18,93 @@ In alternativa, in VS Code: estensione *Live Server* avviata dalla cartella prin
 
 ## Serve scaricare OpenStreetMap?
 
-**No.** Per il frontend basta usare i tile pubblici `tile.openstreetmap.org`, che vanno bene per un prototipo a basso traffico purché resti visibile l'attribuzione (già presente in basso a destra).
+**No.** Lo sfondo arriva come immagini (tile) da `tile.openstreetmap.org`, le località da Nominatim e i percorsi da OSRM: sono tutti servizi pubblici gratuiti e senza chiave. Vanno bene per un prototipo a basso traffico, purché resti visibile l'attribuzione (già presente in basso a destra).
 
-Il file `italy-latest.osm.pbf` e il tile server descritti in `/openstreetmap_tile_server` servono solo se:
-- si vuole uno sfondo mappa ospitato in locale (demo offline o tanto traffico). In quel caso basta cambiare `tiles.url` in `js/config.js` in `http://localhost:8080/tile/{z}/{x}/{y}.png`;
-- il motore di routing (openrouteservice / GraphHopper in locale) ha bisogno del grafo stradale. Questo però riguarda chi fa il routing, non A.
+Il file `italy-latest.osm.pbf` e il tile server descritti in `/openstreetmap_tile_server` servono solo per uno sfondo ospitato in locale (demo offline o tanto traffico: basta cambiare `tiles.url` in `js/config.js`) oppure per il motore di routing del progetto.
+
+## Come si usa
+
+1. Scrivi **partenza** e **destinazione**: una città, un indirizzo ("Via Roma 1, Torino") o delle coordinate ("45.46, 9.19"). Sotto il campo compare la località trovata.
+2. Scegli **data e ora di partenza**, **veicolo** e **tipo di carico**.
+3. **Calcolo del percorso**:
+   - *Strade reali (OSRM)*: percorsi veri tra due punti qualsiasi d'Italia, con fino a 3 alternative;
+   - *Scenario di esempio Milano → Roma*: tre percorsi preparati a mano, funziona anche offline. È utile per mostrare le priorità.
+4. Premi **Calcola percorso**.
+
+Puoi anche scegliere i punti **con il tasto destro sulla mappa** (pressione lunga su telefono) e **trascinare i segnaposto A e B**.
+
+Dai risultati puoi stampare un **report PDF** (pulsante "Report PDF", poi "Salva come PDF" nella finestra di stampa) o scaricare i dati in **JSON**: servono come documentazione delle emissioni ai fini ESG.
+
+## Cosa mostra
+
+- Percorso consigliato in blu, alternative tratteggiate in grigio. Cliccando una linea o una scheda compare il motivo della scelta o dello scarto.
+- Zone meteo colorate per gravità. Incidenti, code, cantieri e chiusure sono icone cliccabili; i tratti lineari sono disegnati anche come linea colorata.
+- I rischi **non attivi durante il viaggio** (già scaduti o non ancora iniziati) sono disegnati tenui e tratteggiati.
+- Una scheda per percorso con km, tempo stimato, CO2 stimata, numero di rischi e l'elenco dei rischi con l'**ora di passaggio prevista** (cliccando un rischio la mappa ci si sposta).
+- Legenda e filtri: zone meteo, eventi di traffico, alternative, rischi non attivi e singoli livelli di gravità. Sul telefono la legenda parte chiusa.
+- I rischi vengono **riletti ogni 5 minuti**. Se cambia il percorso consigliato compare un avviso. Se una fonte non risponde restano i dati precedenti, con un avviso che non sparisce finché la fonte non torna.
+
+## Come viene scelto il percorso
+
+Se il motore di routing non indica il consigliato, lo calcola la pagina (`valutaPercorsi` in `js/data.js`):
+
+1. **Quali rischi tocca ogni percorso**: una zona meteo conta se il percorso la attraversa, un evento di traffico se è entro 1,5 km (`incidentBufferKm`).
+2. **Finestra temporale**: per ogni rischio si stima l'ora in cui il mezzo passa da lì (partenza + frazione del percorso × durata). Il rischio conta solo se in quel momento è attivo (`inizio` ≤ passaggio ≤ `fine`).
+3. **Ordine**: meno blocchi, poi meno rischi `alta`, poi meno rischi `media` (i rischi `bassa` sono solo informativi), poi meno CO2, poi meno tempo, poi meno km.
+4. Il primo è il consigliato. Per gli altri il motivo dello scarto è il primo criterio su cui perdono.
+
+### Tempi e CO2 con OSRM
+
+Il server pubblico di OSRM calcola i tempi per un'**auto**. Per i mezzi pesanti la pagina li corregge:
+- tempo di guida almeno pari a km ÷ velocità media del veicolo (70-75 km/h, vedi `VEICOLI` in `config.js`);
+- soste obbligatorie dell'autista (Reg. CE 561/2006, semplificato): 45' ogni 4h30 di guida, 11 h di riposo dopo 10 h di guida.
+
+CO2 = km × fattore del veicolo × (1 + extra del carico). I fattori sono **indicativi**: quelli ufficiali (ISPRA / EEA) li applicherà il motore di routing del progetto.
+
+**Limiti di OSRM** (motivo per cui resta un motore provvisorio): non conosce i divieti per i mezzi pesanti (altezza, peso, ZTL, divieti festivi), non sa evitare le zone di rischio e per tragitti lunghi spesso dà solo 1 o 2 alternative.
+
+## Dati di esempio
+
+I rischi in `data/mock/` valgono tra il 4 e il 6 dicembre 2026. Per questo, finché `rischiDiEsempio` è `true` in `config.js`, la data di partenza proposta è il **4/12/2026 alle 8:00**. Con la data di oggi sarebbero tutti già scaduti.
+
+Lo scenario Milano → Roma mostra le priorità in azione:
+
+| Partenza | A1 | Tirrenica | Adriatica |
+|---|---|---|---|
+| 4/12 ore 8:00 | scartata: neve sul valico (alta) | **consigliata** | scartata: +70 kg CO2 |
+| 6/12 ore 8:00 | scartata: si passa sul valico alle 9:30, l'allerta finisce alle 12 | **consigliata** | scartata: CO2 |
+| 6/12 ore 10:00 | **consigliata**: al passaggio l'allerta è finita | scartata: CO2 | scartata: CO2 |
+
+Le geometrie sono approssimate (pochi punti lungo le autostrade), quindi con le strade reali di OSRM alcuni incidenti di esempio possono risultare a più di 1,5 km dalla strada.
 
 ## Struttura
 
 ```
 frontend/
-  index.html       pagina: form, pannello risultati, mappa
-  css/style.css    stile
-  js/config.js     URL delle sorgenti, sfondo mappa, veicoli, colori della gravità
-  js/data.js       caricamento dati, percorsi di esempio, scelta del consigliato
-  js/geo.js        geometria: quali rischi tocca un percorso
-  js/app.js        disegno della mappa, legenda, filtri, form
-  lib/leaflet/     Leaflet 1.9.4 (licenza BSD-2)
+  index.html          pagina: form, pannello risultati, mappa, report di stampa
+  css/style.css       stile (anche quello di stampa del report)
+  js/config.js        tutte le impostazioni: sorgenti, servizi, veicoli, colori
+  js/geo.js           geometria: quali rischi tocca un percorso e in che punto
+  js/data.js          dati, geocoding, routing, tempi, CO2, scelta del consigliato
+  js/app.js           disegno della mappa, schede, legenda, filtri, form, report
+  lib/leaflet/        Leaflet 1.9.4 (licenza BSD-2)
+  tests/              test automatici della logica
+  package.json        serve solo per lanciare i test
 data/mock/
-  meteo.geojson      zone meteo di esempio (formato del modulo B)
-  incidenti.geojson  eventi di traffico di esempio (formato del modulo C)
-  percorsi.geojson   tre percorsi Milano → Roma (formato proposto per il routing)
+  meteo.geojson       zone meteo di esempio (formato del modulo B)
+  incidenti.geojson   eventi di traffico di esempio (formato del modulo C)
+  percorsi.geojson    tre percorsi Milano → Roma (formato proposto per il routing)
 ```
 
-## Cosa fa
+## Test
 
-- Form con partenza, destinazione, data e ora, tipo di veicolo e tipo di carico.
-- Percorso consigliato in blu, alternative tratteggiate in grigio. Cliccando una linea o una scheda compare il motivo della scelta o dello scarto.
-- Zone meteo colorate per gravità; incidenti, code, cantieri e chiusure come icone cliccabili (i tratti lineari sono disegnati anche come linea colorata).
-- Una scheda per percorso con km, tempo stimato, CO2 stimata, numero di rischi e l'elenco dei rischi (cliccando un rischio la mappa ci si sposta).
-- Legenda e filtri: mostrare o nascondere zone meteo, eventi di traffico, alternative e singoli livelli di gravità.
+Servono solo Node.js 20 o successivo, nessuna installazione. Dalla cartella `frontend`:
 
-### Scelta del percorso
+```bash
+npm test
+```
 
-Se il motore di routing non indica il consigliato, la pagina lo calcola da sola con le priorità del README principale:
-
-1. meno blocchi, poi meno rischi `alta`, poi meno rischi `media` (i rischi `bassa` sono solo informativi);
-2. meno CO2;
-3. meno tempo, poi meno km.
-
-Un rischio "tocca" un percorso se la zona meteo lo interseca, oppure se l'evento di traffico è entro 1,5 km (`incidentBufferKm` in `config.js`).
+I test controllano la geometria, la validazione dei dati, la scelta del percorso nello scenario di esempio (anche con la finestra temporale), tempi, CO2 e la conversione della risposta di OSRM. Rilanciateli ogni volta che cambiate la logica o il formato dei dati.
 
 ## Collegare i dati veri
 
@@ -65,21 +114,23 @@ Tutto si fa in `js/config.js`:
 |------|--------|-----|
 | Meteo (B) | `sources.meteo` | `../data/mock/meteo.geojson` |
 | Incidenti (C) | `sources.incidenti` | `../data/mock/incidenti.geojson` |
-| Routing | `routingEndpoint` | `null` = usa `data/mock/percorsi.geojson` |
+| Rischi veri | `rischiDiEsempio` | `true`: mettere `false` con i dati di B e C |
+| Routing del progetto | `routing.progettoUrl` | `null`: quando c'è, compare la voce nel form |
+| Modalità iniziale | `routing.modalita` | `"osrm"` |
 
-Se una sorgente non risponde la pagina mostra un avviso e continua a funzionare con le altre.
+Gli elementi dei GeoJSON con gravità sconosciuta, geometria mancante o date non valide vengono scartati con un avviso (i dettagli sono nella console del browser).
 
-### Formato proposto per il motore di routing
+### Formato proposto per il motore di routing del progetto
 
 Da concordare con chi farà il routing. Il frontend invia una `POST` JSON:
 
 ```json
 {
-  "partenza": "Milano",
-  "destinazione": "Roma",
+  "partenza": { "testo": "Milano", "nome": "Milano, Lombardia, Italia", "lat": 45.4642, "lon": 9.19 },
+  "destinazione": { "testo": "Roma", "nome": "Roma, Roma Capitale, Lazio, Italia", "lat": 41.8933, "lon": 12.4829 },
   "veicolo": "autoarticolato",
   "carico": "generico",
-  "ora_partenza": "2026-12-04T08:00:00.000Z"
+  "ora_partenza": "2026-12-04T07:00:00.000Z"
 }
 ```
 
@@ -98,22 +149,14 @@ E si aspetta una `FeatureCollection` di `LineString`, una per percorso:
     "km": 652,
     "durata_min": 455,
     "co2_kg": 595,
+    "inquinanti": { "NOx": 1.2, "PM10": 0.04 },
     "consigliato": true,
     "motivo": "Testo opzionale mostrato all'utente"
   }
 }
 ```
 
-`consigliato` e `motivo` sono facoltativi: se mancano li calcola il frontend.
-
-In modalità esempio la CO2 dei percorsi viene riscalata in base al veicolo e al carico con fattori **indicativi** (`VEICOLI` e `CARICHI` in `config.js`). I fattori ufficiali (ISPRA / EEA) li applicherà il motore di routing.
-
-## Dati di esempio
-
-Lo scenario Milano → Roma mostra le priorità in azione:
-
-- **A1**: la più corta e con meno CO2, ma attraversa l'allerta neve e ghiaccio (gravità alta) sull'Appennino, quindi viene **scartata per sicurezza**;
-- **Tirrenica**: solo un cantiere a gravità bassa, quindi è il **percorso consigliato**;
-- **Adriatica**: sicura quanto la Tirrenica ma con più CO2, quindi viene **scartata per emissioni**.
-
-Le geometrie sono approssimate (pochi punti lungo le autostrade) e le date sono di dicembre 2026.
+Sono facoltativi:
+- `inquinanti` (in kg, mostrati nella scheda);
+- `guida_min` / `soste_min`;
+- `consigliato` e `motivo`: se mancano li calcola il frontend.

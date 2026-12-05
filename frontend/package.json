@@ -1,0 +1,9 @@
+{
+  "name": "sace-route-frontend",
+  "private": true,
+  "type": "module",
+  "description": "Frontend della mappa di SACE Route. Nessuna dipendenza: serve solo per i test con Node.",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  }
+}

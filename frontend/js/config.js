@@ -1,6 +1,6 @@
 // Configurazione del frontend SACE Route.
 // Quando i moduli B, C e il motore di routing saranno pronti basta cambiare
-// gli URL qui sotto: il resto del codice non va toccato.
+// i valori qui sotto: il resto del codice non va toccato.
 
 export const CONFIG = {
   // Sfondo della mappa. I tile pubblici di OpenStreetMap vanno bene per un
@@ -18,33 +18,61 @@ export const CONFIG = {
   center: [42.5, 12.5],
   zoom: 6,
 
-  // Sorgenti dati (GeoJSON nel formato comune, vedi README principale).
+  // Sorgenti dei rischi (GeoJSON nel formato comune, vedi README principale).
   // I percorsi relativi partono da /frontend/index.html.
   sources: {
     meteo: "../data/mock/meteo.geojson",
     incidenti: "../data/mock/incidenti.geojson",
   },
 
-  // Motore di routing. Finché è null il frontend usa i percorsi di esempio
-  // (../data/mock/percorsi.geojson) e ricalcola la CO2 con i fattori qui sotto.
-  // Quando sarà pronto: es. "http://localhost:5000/route"
-  // (vedi frontend/README.md per i parametri inviati e la risposta attesa).
-  routingEndpoint: null,
-  mockRoutes: "../data/mock/percorsi.geojson",
+  // true finché meteo e incidenti sono i file di esempio. In quel caso la data
+  // di partenza proposta è quella dello scenario: con la data di oggi i rischi
+  // di prova risulterebbero già scaduti. Mettere false con i dati veri di B e C.
+  rischiDiEsempio: true,
+  oraPartenzaEsempio: "2026-12-04T08:00",
+
+  // Ogni quanti minuti rileggere meteo e incidenti.
+  aggiornamentoMinuti: 5,
+
+  routing: {
+    // Modalità proposta all'apertura: "osrm" | "esempio" | "progetto"
+    modalita: "osrm",
+    // OSRM: servizio pubblico gratuito, senza chiave. Calcola strade reali tra
+    // due punti qualsiasi, ma con il profilo AUTO e senza evitare zone: è un
+    // motore provvisorio finché non è pronto quello del progetto.
+    osrmUrl: "https://router.project-osrm.org/route/v1/driving",
+    alternative: 3,
+    // Motore di routing del progetto (openrouteservice / GraphHopper + CO2).
+    // Quando sarà pronto: es. "http://localhost:5000/route". Vedi frontend/README.md.
+    progettoUrl: null,
+    // Scenario di esempio Milano -> Roma, utilizzabile anche offline.
+    esempio: "../data/mock/percorsi.geojson",
+  },
+
+  // Geocoding: da nome di città / indirizzo a coordinate (Nominatim, OpenStreetMap).
+  // Regole d'uso: al massimo 1 richiesta al secondo, niente ricerche "mentre si scrive".
+  geocoding: {
+    url: "https://nominatim.openstreetmap.org/search",
+    paese: "it",
+    intervalloMs: 1100,
+  },
 
   // Distanza (km) entro cui un incidente puntuale o lineare
   // viene considerato "sul percorso".
   incidentBufferKm: 1.5,
 };
 
-// Tipi di veicolo. kgCo2PerKm sono valori INDICATIVI (diesel Euro VI, carico medio)
-// usati solo in modalità dati di esempio: i fattori ufficiali (ISPRA / EEA)
-// li applicherà il motore di routing.
+// Tipi di veicolo.
+// - kgCo2PerKm: valori INDICATIVI (diesel Euro VI, carico medio). I fattori
+//   ufficiali (ISPRA / EEA) li applicherà il motore di routing del progetto.
+// - velocitaMediaKmh: OSRM dà i tempi di un'auto; per i mezzi pesanti (limite
+//   80 km/h in autostrada) il tempo di guida è almeno km / velocità media.
+// - tempiGuida: si applicano le soste obbligatorie del Reg. CE 561/2006.
 export const VEICOLI = {
-  furgone: { label: "Furgone (< 3,5 t)", kgCo2PerKm: 0.25 },
-  rigido_medio: { label: "Camion rigido 7,5-12 t", kgCo2PerKm: 0.55 },
-  rigido_pesante: { label: "Camion rigido > 12 t", kgCo2PerKm: 0.75 },
-  autoarticolato: { label: "Autoarticolato 40 t", kgCo2PerKm: 0.93 },
+  furgone: { label: "Furgone (< 3,5 t)", kgCo2PerKm: 0.25, velocitaMediaKmh: null, tempiGuida: false },
+  rigido_medio: { label: "Camion rigido 7,5-12 t", kgCo2PerKm: 0.55, velocitaMediaKmh: 75, tempiGuida: true },
+  rigido_pesante: { label: "Camion rigido > 12 t", kgCo2PerKm: 0.75, velocitaMediaKmh: 72, tempiGuida: true },
+  autoarticolato: { label: "Autoarticolato 40 t", kgCo2PerKm: 0.93, velocitaMediaKmh: 70, tempiGuida: true },
 };
 
 // Veicolo a cui si riferiscono i valori co2_kg dei percorsi di esempio.
@@ -55,6 +83,14 @@ export const CARICHI = {
   deperibile: { label: "Deperibile (refrigerato)", co2Extra: 0.12 },
   pericoloso: { label: "Merce pericolosa (ADR)", co2Extra: 0 },
   fragile: { label: "Fragile / alto valore", co2Extra: 0 },
+};
+
+// Soste obbligatorie dell'autista (Reg. CE 561/2006, versione semplificata).
+export const TEMPI_GUIDA = {
+  guidaContinuaMin: 270, // 4 h 30 di guida...
+  pausaMin: 45, // ...poi 45 minuti di pausa
+  guidaGiornalieraMin: 600, // 9 h di guida al giorno, estendibili a 10 h due volte a settimana...
+  riposoGiornalieroMin: 660, // ...poi 11 ore di riposo
 };
 
 // Gravità: ordine e colori (usati per zone, icone e legenda).
@@ -85,4 +121,10 @@ export const TIPI_METEO = {
   vento_forte: "Vento forte",
   pioggia_intensa: "Pioggia intensa",
   temporale: "Temporale",
+};
+
+export const MODALITA = {
+  osrm: "Strade reali, qualsiasi località (OSRM)",
+  esempio: "Scenario di esempio Milano → Roma",
+  progetto: "Motore di routing SACE Route",
 };
