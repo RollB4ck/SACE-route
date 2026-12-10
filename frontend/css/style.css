@@ -43,11 +43,13 @@ body {
 }
 .topbar h1 { margin: 0; font-size: 1.15rem; }
 .topbar p { margin: 0; font-size: 0.82rem; opacity: 0.8; }
+.topbar p.avvertenza { margin-top: 2px; font-size: 0.72rem; opacity: 0.7; }
 .badge-simulati {
   display: none;
   padding: 4px 10px; border-radius: 999px;
   background: #ffd43b; color: #3b2f00;
   font-size: 0.78rem; font-weight: 600;
+  white-space: nowrap; flex-shrink: 0;
 }
 body.dati-simulati .badge-simulati { display: inline-block; }
 
@@ -68,8 +70,10 @@ body.dati-simulati .badge-simulati { display: inline-block; }
 
 @media (max-width: 800px) {
   .layout { flex-direction: column-reverse; }
-  .sidebar { width: 100%; border-right: none; border-top: 1px solid var(--border); max-height: 55vh; }
-  #map { min-height: 45vh; }
+  /* la mappa ha un'altezza fissa, il pannello occupa il resto e scorre:
+     così niente sborda sopra la barra in alto */
+  .sidebar { width: 100%; flex: 1; min-height: 0; border-right: none; border-top: 1px solid var(--border); }
+  #map { flex: none; height: 40vh; min-height: 220px; }
 }
 
 /* ---------- form ---------- */

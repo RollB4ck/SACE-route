@@ -445,7 +445,8 @@ function htmlReport(d) {
     ${rischiBest}
     <h2>Metodo</h2>
     <p>Criteri in ordine di priorità: ${d.criteri.map(esc).join("; ")}.</p>
-    <p>${esc(d.nota)}</p>`;
+    <p>${esc(d.nota)}</p>
+    <p class="meta">Prototipo di studenti per la SACE Export Challenge 2026. Non è un servizio SACE né è approvato da SACE.</p>`;
 }
 
 function stampaReport() {
