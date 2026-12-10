@@ -1,4 +1,4 @@
-// Controlla i file prodotti dai simulatori di B e C (data/live/), se ci sono.
+// Controlla i file prodotti dai generatori di meteo e traffico (data/live/), se ci sono.
 // Su GitHub il workflow li genera prima di lanciare i test; in locale basta
 // lanciare frontend/avvia_server.py oppure i due script una volta.
 

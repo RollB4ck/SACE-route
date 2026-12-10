@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Modulo C (incidenti) di SACE Route: genera gli eventi di traffico.
+"""SACE Route, eventi di traffico: genera incidenti, code, cantieri e chiusure.
 
 PROTOTIPO: i dati sono SIMULATI, ma il percorso dei dati è quello vero:
   1. raccolta: due "fonti" simulate segnalano incidenti, code, cantieri e

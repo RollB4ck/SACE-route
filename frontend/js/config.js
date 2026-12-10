@@ -1,6 +1,6 @@
 // Configurazione del frontend SACE Route.
-// Quando i moduli B, C e il motore di routing saranno pronti basta cambiare
-// i valori qui sotto: il resto del codice non va toccato.
+// Per collegare altre sorgenti di dati o un altro motore di routing basta
+// cambiare i valori qui sotto: il resto del codice non va toccato.
 
 export const CONFIG = {
   // Sfondo della mappa. I tile pubblici di OpenStreetMap vanno bene per un
@@ -20,19 +20,19 @@ export const CONFIG = {
 
   // Sorgenti dei rischi (GeoJSON nel formato comune, vedi README principale).
   // I percorsi relativi partono da /frontend/index.html.
-  // data/live/ è scritta dagli script dei moduli B (meteo/genera_meteo.py) e
-  // C (incidenti/genera_incidenti.py): in locale li lancia avvia_server.py, su
-  // GitHub Pages il workflow ogni 3 ore. data/mock/ resta per i test.
+  // data/live/ è scritta da meteo/genera_meteo.py e incidenti/genera_incidenti.py:
+  // in locale li lancia avvia_server.py, su GitHub Pages il workflow ogni 3 ore.
+  // data/mock/ resta per i test.
   sources: {
     meteo: "../data/live/meteo.geojson",
     incidenti: "../data/live/incidenti.geojson",
   },
 
-  // true finché B e C producono dati simulati: la pagina lo dichiara con un
-  // bollino e nel report. Mettere false quando leggeranno le fonti vere.
+  // true finché meteo e traffico sono simulati: la pagina lo dichiara con un
+  // bollino e nel report. Mettere false con le fonti reali.
   datiSimulati: true,
   // Oltre quest'età (dal campo generato_il dei file) i dati sono segnalati
-  // come vecchi: vuol dire che gli script di B e C non stanno girando.
+  // come vecchi: vuol dire che gli script dei dati non stanno girando.
   datiVecchiOre: 12,
 
   // Ogni quanti minuti rileggere meteo e incidenti.
@@ -105,7 +105,7 @@ export const GRAVITA = {
   blocco: { rank: 4, label: "Blocco", color: "#7a0c2e" },
 };
 
-// Icone per i tipi di evento di traffico (modulo C).
+// Icone per i tipi di evento di traffico.
 export const TIPI_INCIDENTE = {
   incidente: { label: "Incidente", icon: "!" },
   chiusura: { label: "Chiusura", icon: "✕" },
@@ -115,7 +115,7 @@ export const TIPI_INCIDENTE = {
   altro: { label: "Altro evento", icon: "?" },
 };
 
-// Nomi leggibili per i tipi meteo (modulo B). Tipi sconosciuti vengono
+// Nomi leggibili per i tipi meteo. Tipi sconosciuti vengono
 // mostrati così come arrivano.
 export const TIPI_METEO = {
   allerta_idrogeologica: "Allerta idrogeologica",

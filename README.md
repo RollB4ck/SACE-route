@@ -1,143 +1,52 @@
 # SACE Route
 
-**SACE Route** è un prototipo di servizio di navigazione su strada pensato per SACE. Calcola il percorso **più sicuro** per un carico merci e, tra i percorsi sicuri, sceglie quello con **meno emissioni di CO2 e di altri inquinanti**.
+**Prototipo funzionante di un servizio di navigazione per il trasporto merci su strada.** Prima della partenza calcola il percorso **più sicuro per il carico**, evitando allerte meteo, incidenti e chiusure attivi quando il camion passerà. Tra i percorsi sicuri sceglie quello con **meno CO2**, e documenta la scelta in un report.
 
-## Prova il prototipo
+### ▶ Provalo online: https://rollb4ck.github.io/SACE-route/
 
-**Online:** https://rollb4ck.github.io/SACE-route/ (basta un browser, niente da installare).
-
-La pagina parte con un esempio Milano → Roma. Si possono scrivere altre località italiane, scegliere veicolo, carico e ora di partenza, cliccare i rischi sulla mappa e scaricare il report in PDF o in JSON. Con «Scenario dimostrativo Milano → Roma» si vede la scelta tra tre percorsi preparati: la A1 viene scartata per la neve sull'Appennino e viene consigliata la Tirrenica.
-
-**Sul proprio computer** (serve solo [Python 3](https://www.python.org/downloads/), nient'altro da installare):
-
-1. In questa pagina di GitHub: **Code → Download ZIP**, poi estrarre lo ZIP.
-2. Aprire un terminale nella cartella estratta e lanciare:
-
-   ```bash
-   python3 frontend/avvia_server.py
-   ```
-
-   Su Windows il comando può essere `python` o `py` al posto di `python3`.
-
-Lo script genera i dati di meteo e traffico, avvia un server locale e apre il browser. Per fermarlo: `Ctrl+C`. Dettagli in [frontend/README.md](frontend/README.md).
-
-### Cosa è reale e cosa è simulato
-
-| Parte | Stato | Dove |
-|---|---|---|
-| Mappa, form, report (A) | funzionante | [frontend/](frontend/README.md) |
-| Ricerca delle località | reale (Nominatim, OpenStreetMap) | frontend |
-| Percorsi stradali | reali (OSRM, servizio pubblico gratuito) | frontend |
-| Tempi del camion, soste dell'autista, CO2 | stima con fattori medi | frontend |
-| Allerte meteo (B) | **simulate**: zone realistiche su aree vere d'Italia | [meteo/](meteo/README.md) |
-| Incidenti, code, cantieri, chiusure (C) | **simulati**: eventi realistici sulle autostrade, con deduplica tra fonti | [incidenti/](incidenti/README.md) |
-| Aggiornamento dei dati | automatico ogni 3 ore (GitHub Actions) | [.github/workflows/pages.yml](.github/workflows/pages.yml) |
-
-I dati di B e C sono **inventati ma nel formato definitivo**: per passare alle fonti vere si sostituisce solo la funzione che li produce, il resto non cambia. Sulla pagina un bollino giallo «Dati simulati» lo ricorda, e lo dice anche il report.
-
-### Pubblicazione su GitHub Pages
-
-Il workflow [pages.yml](.github/workflows/pages.yml) parte a ogni push su `main` e ogni 3 ore. Rigenera meteo e traffico, lancia i test e pubblica il sito. Se un test fallisce non pubblica nulla, e online resta l'ultima versione funzionante.
-
-Per attivarlo serve una sola configurazione, fatta dal proprietario del repository:
-
-1. Il repository deve essere **pubblico**, oppure il proprietario deve avere **GitHub Pro**, gratuito con il GitHub Student Developer Pack. GitHub Pages non funziona sui repository privati degli account gratuiti. Attenzione: il **sito** pubblicato è comunque visibile a chiunque abbia il link.
-2. **Settings → Pages → Build and deployment → Source: «GitHub Actions»**.
-3. **Actions → «Pubblica su GitHub Pages» → Run workflow**, oppure un push su `main`.
-
-GitHub sospende i workflow programmati dopo 60 giorni senza attività sul repository: in quel caso basta riattivarlo dalla scheda Actions.
+Funziona in qualsiasi browser, senza installare nulla.
 
 ## Il problema
 
-SACE assicura le imprese italiane che esportano. Se la merce si danneggia per strada, il danno ricade anche sull'impresa assicurata e quindi, indirettamente, su SACE. Oggi SACE valuta il rischio climatico dei Paesi e dei beni fissi delle imprese, ma non ha uno strumento che aiuti a **evitare i rischi durante il trasporto**.
+Un camion che porta merce destinata all'export attraversa neve, alluvioni, nebbia, incidenti e chiusure. Il rischio conta nelle ore in cui il mezzo passa da un certo punto. Le conseguenze sono merce danneggiata o deperita, imbarchi persi, penali e sinistri. In più i clienti esteri chiedono sempre più spesso le emissioni del trasporto.
 
-SACE Route vuole colmare questo vuoto. Avvisa l'impresa prima che il carico parta, così può:
-- **evitare** le strade con allerte meteo o incidenti;
-- **ridurre** le emissioni del trasporto e misurarle in modo documentabile, utile ai fini ESG.
+SACE Route porta questi rischi dentro la scelta del percorso. Si rivolge alle imprese che esportano e a chi organizza i loro trasporti. Permette a SACE di offrire un servizio di prevenzione e di ottenere dati sul rischio di ogni viaggio.
 
-## Priorità nella scelta del percorso
+## Cosa si può fare
 
-I criteri vengono applicati in quest'ordine:
+1. **Scegliere il viaggio**: partenza e destinazione (qualsiasi località italiana, indirizzo o coordinate), data e ora di partenza, veicolo (dal furgone all'autoarticolato) e tipo di carico (generico, deperibile, pericoloso, fragile). I punti si possono anche scegliere con il tasto destro sulla mappa e trascinare.
+2. **Vedere i percorsi alternativi su strade reali**:
+   - il consigliato è in blu, gli altri tratteggiati;
+   - per ogni percorso: km, tempo stimato con le soste obbligatorie dell'autista, CO2 stimata e rischi incontrati.
+3. **Capire la scelta**: ogni percorso scartato ha il suo motivo, per esempio «strada bloccata lungo il percorso» o «+70 kg di CO2 a parità di sicurezza».
+4. **Esplorare i rischi**:
+   - zone meteo colorate per gravità;
+   - incidenti, code, cantieri e chiusure come icone cliccabili;
+   - per ogni rischio, l'ora prevista di passaggio del camion.
+5. **Scaricare il report** in PDF o in JSON con richiesta, percorsi valutati, rischi ed emissioni: documenta la prevenzione per l'assicurazione e la CO2 per l'ESG.
 
-1. **Sicurezza del carico**: si escludono o si penalizzano fortemente le strade con allerte meteo attive o con incidenti, chiusure e cantieri.
-2. **Sicurezza ambientale**: tra i percorsi sicuri si sceglie quello con meno CO2 stimata.
-3. **Distanza e tempo**: decidono solo a parità dei criteri precedenti.
+La voce **«Scenario dimostrativo Milano → Roma»** mostra la logica con tre percorsi preparati. La A1 viene scartata per la neve sul valico appenninico. Tra le due alternative sicure, la Tirrenica è consigliata perché emette 70 kg di CO2 in meno dell'Adriatica.
+
+## Come sceglie il percorso
+
+1. **Sicurezza del carico.** Per ogni rischio il sistema stima l'ora in cui il camion ci passa, contando le pause e il riposo dell'autista. Il rischio conta solo se in quel momento è attivo. Vince il percorso con meno blocchi, poi con meno rischi alti, poi con meno rischi medi.
+2. **Emissioni.** A parità di sicurezza vince il percorso con meno CO2, stimata da km, veicolo e carico.
+3. **Tempo e distanza.** Decidono solo a parità dei criteri precedenti.
 
 ## Come funziona
 
 ```
- [Fonti meteo]  ──► Modulo B ─┐
-                              ├─► zone di rischio (GeoJSON) ─► Motore di routing ─► percorso + CO2 ─► Frontend mappa (A)
- [Fonti traffico] ─► Modulo C ┘
+ meteo/genera_meteo.py ─────────► data/live/meteo.geojson ─────┐
+                                                               ├─► frontend: percorsi (OSRM) + valutazione dei rischi ─► mappa e report
+ incidenti/genera_incidenti.py ─► data/live/incidenti.geojson ─┘
 ```
 
-1. I moduli **B** e **C** raccolgono i dati e li trasformano in **zone di rischio** con un formato comune (vedi sotto).
-2. Il **motore di routing** calcola alcuni percorsi alternativi evitando le zone ad alto rischio. Poi li ordina secondo le priorità e stima la CO2 di ognuno.
-3. Il **frontend (A)** mostra sulla mappa il percorso consigliato, le alternative e le zone di rischio, con il motivo della scelta.
+- **Rischi meteo** (`meteo/`): zone di allerta per neve e ghiaccio, nebbia, vento, piogge intense, temporali e rischio idrogeologico, con inizio, fine e gravità.
+- **Eventi di traffico** (`incidenti/`): segnalazioni da due fonti. Il sistema le classifica per gravità (strada chiusa = blocco, incidente con corsie chiuse = alta, coda = media…) e unisce lo stesso evento segnalato da entrambe.
+- **Frontend** (`frontend/`): trova le località (Nominatim, OpenStreetMap), calcola le strade reali (OSRM), stima tempi e CO2, valuta i rischi e mostra tutto sulla mappa.
+- **Aggiornamento automatico**: un workflow di GitHub Actions rigenera meteo e traffico ogni 3 ore, lancia i test e ripubblica il sito.
 
-## Divisione dei compiti
-
-### A: Frontend della mappa
-
-**Obiettivo:** far capire a colpo d'occhio dove sono i rischi e perché è stato scelto un certo percorso.
-
-Cosa fa concretamente:
-- Prepara la mappa interattiva (es. Leaflet o MapLibre su base OpenStreetMap).
-- Crea un form con **partenza, destinazione e tipo di carico/veicolo**.
-- Disegna sulla mappa:
-  - il **percorso consigliato**, evidenziato;
-  - le **alternative** scartate, in grigio, con il motivo dello scarto;
-  - le **zone di rischio meteo** (dal modulo B), colorate per gravità;
-  - gli **incidenti e le chiusure** (dal modulo C), come icone cliccabili con i dettagli.
-- Mostra un pannello di riepilogo per ogni percorso: km, tempo stimato, **CO2 stimata**, numero di rischi incontrati.
-- Aggiunge una legenda e filtri per mostrare o nascondere i layer meteo e traffico.
-
-**Consegna:** pagina web funzionante che legge i dati in GeoJSON. Finché B e C non sono pronti, lavora su file di esempio (`/data/mock/`).
-
-### B: Acquisizione dati meteo
-
-**Obiettivo:** sapere dove e quando il meteo rende pericolosa una strada.
-
-Cosa fa concretamente:
-- Sceglie e integra le fonti. Candidate da verificare:
-  - **Protezione Civile**: bollettini di criticità idrogeologica e idraulica, per area di allerta;
-  - **Meteoalarm**: allerte meteo ufficiali a livello europeo;
-  - **Open-Meteo**: previsioni puntuali di pioggia, vento, neve e ghiaccio lungo il percorso.
-- Scrive gli script che scaricano i dati a intervalli regolari e li salvano.
-- Traduce i dati in **zone di rischio** con un livello di gravità (es. allerta arancione = alto).
-- Tiene conto della **finestra temporale**: conta il meteo nel momento in cui il camion passa da lì, non solo quello di adesso.
-
-**Consegna:** endpoint o file `meteo.geojson` nel formato comune, aggiornato in automatico.
-
-### C: Acquisizione dati sugli incidenti stradali
-
-**Obiettivo:** sapere quali strade sono bloccate o pericolose in questo momento.
-
-Cosa fa concretamente:
-- Sceglie e integra le fonti. Candidate da verificare:
-  - **CCISS / Viabilità Italia**: informazioni ufficiali sul traffico e sulle chiusure;
-  - **Autostrade per l'Italia**: incidenti e cantieri sulla rete autostradale;
-  - **API di traffico commerciali** (es. TomTom o HERE Traffic Incidents), se è disponibile un piano gratuito o per studenti.
-- Scrive gli script che scaricano incidenti, chiusure e cantieri.
-- Classifica ogni evento per gravità (es. strada chiusa = blocco, coda = ritardo, cantiere = bassa).
-- Elimina i duplicati, cioè lo stesso incidente segnalato da più fonti.
-
-**Consegna:** endpoint o file `incidenti.geojson` nel formato comune, aggiornato in automatico.
-
-### Da assegnare: motore di routing e calcolo CO2
-
-Questa parte unisce i dati di B e C ed è necessaria al frontend di A. **Va assegnata in modo esplicito.** Opzioni:
-- se ne occupa chi tra B e C finisce prima l'acquisizione;
-- la sviluppano B e C insieme, visto che conoscono il formato dei dati.
-
-Cosa fa:
-- Usa un motore di routing open source che supporti le zone da evitare (es. openrouteservice con `avoid_polygons`, oppure GraphHopper).
-- Chiede alcuni percorsi alternativi e li ordina secondo le priorità descritte sopra.
-- Stima la CO2 di ogni percorso in base a km, tipo di veicolo e carico, usando fattori di emissione ufficiali (es. ISPRA o EEA).
-
-## Formato comune dei dati (contratto tra B, C e A)
-
-Tutti i rischi viaggiano come **GeoJSON**, con queste proprietà:
+Meteo e traffico viaggiano in un formato comune GeoJSON. Una nuova fonte si collega senza toccare il resto:
 
 ```json
 {
@@ -155,27 +64,82 @@ Tutti i rischi viaggiano come **GeoJSON**, con queste proprietà:
 }
 ```
 
-- `categoria`: `meteo` (B) oppure `incidente` (C)
-- `gravita`: `bassa` | `media` | `alta` | `blocco`
-- Per gli incidenti la geometria può essere un `Point` o una `LineString`.
+- `categoria`: `meteo` oppure `incidente`;
+- `gravita`: `bassa` | `media` | `alta` | `blocco`;
+- la geometria è un poligono per le zone meteo, un punto o una linea per gli eventi di traffico.
 
-**Prima di scrivere codice, A, B e C fissano insieme questo formato.** Così ognuno lavora in parallelo con dati di esempio.
+## Stato del prototipo
+
+| Parte | Stato |
+|---|---|
+| Mappa, scelta del percorso, report PDF e JSON | funzionante |
+| Ricerca delle località | reale (Nominatim, OpenStreetMap) |
+| Percorsi stradali | reali (OSRM) |
+| Tempi del camion e soste dell'autista | stima (regole UE semplificate su guida e riposi) |
+| CO2 | stima con fattori medi per veicolo e carico |
+| Allerte meteo | **simulate**, su aree reali d'Italia e con orari realistici |
+| Incidenti, code, cantieri, chiusure | **simulati**, su tracciati autostradali reali, con classificazione e deduplica |
+
+I dati di meteo e traffico sono simulati ma hanno già il formato definitivo. Per collegare le fonti reali si sostituisce solo la parte che li raccoglie, come spiegato in [meteo/](meteo/README.md) e [incidenti/](incidenti/README.md). Le fonti previste sono:
+- per il meteo: Protezione Civile, Meteoalarm, Open-Meteo;
+- per il traffico: CCISS / Viabilità Italia, Autostrade per l'Italia, TomTom o HERE.
+
+La pagina segnala i dati simulati con un bollino giallo, e lo dichiara anche nel report.
+
+## Provarlo sul proprio computer
+
+Serve solo [Python 3](https://www.python.org/downloads/), nient'altro da installare.
+
+1. In questa pagina di GitHub: **Code → Download ZIP**, poi estrarre lo ZIP.
+2. Aprire un terminale nella cartella estratta e lanciare:
+
+   ```bash
+   python3 frontend/avvia_server.py
+   ```
+
+   Su Windows il comando può essere `python` o `py` al posto di `python3`.
+
+Lo script genera i dati di meteo e traffico, avvia un server locale e apre il browser. Per fermarlo si preme `Ctrl+C`. Dettagli in [frontend/README.md](frontend/README.md).
 
 ## Struttura del repository
 
 ```
-/frontend            → A: mappa, form, report (vedi frontend/README.md)
-/meteo               → B: genera_meteo.py produce data/live/meteo.geojson
-/incidenti           → C: genera_incidenti.py produce data/live/incidenti.geojson
-/routing             → motore di routing + calcolo CO2 (oggi: OSRM dal frontend)
-/data/mock           → dati di esempio fissi, usati dai test e dallo scenario dimostrativo
-/data/live           → dati generati da B e C (non salvati nel repository)
-/.github/workflows   → pubblicazione automatica su GitHub Pages
+frontend/            pagina web: mappa, form, scelta del percorso, report
+meteo/               generatore delle zone di rischio meteo
+incidenti/           generatore degli eventi di traffico (classificazione e deduplica)
+data/mock/           dati fissi per i test e lo scenario dimostrativo
+data/live/           dati generati (non salvati nel repository)
+.github/workflows/   aggiornamento dei dati e pubblicazione su GitHub Pages
 ```
 
-## Limiti del prototipo
+## Test
 
-- Solo **trasporto su strada**, per ora in **Italia**.
-- La "sicurezza" copre **meteo e incidenti**. Furti e zone a rischio criminalità sono fuori dal perimetro di questa versione.
-- La CO2 è una **stima** basata su fattori medi, non una misura reale.
+```bash
+python3 -m unittest discover -s meteo
+```
 
+```bash
+python3 -m unittest discover -s incidenti
+```
+
+```bash
+cd frontend && npm test
+```
+
+I test coprono la geometria, la validazione dei dati, la scelta del percorso con la finestra temporale, tempi, CO2, classificazione e deduplica degli eventi. Controllano anche che i dati generati rispettino il formato comune. Su GitHub girano prima di ogni pubblicazione: se uno fallisce il sito non viene aggiornato.
+
+## Limiti e sviluppi
+
+- Per ora copre solo il **trasporto su strada in Italia**, con rischi **meteo e incidenti**. Furti e criminalità sono fuori perimetro.
+- OSRM calcola le strade per le auto: il prototipo corregge tempi e soste per i mezzi pesanti, ma non conosce limiti di altezza e peso o divieti di circolazione.
+- La CO2 è una stima con fattori medi indicativi, non ancora quelli ufficiali ISPRA / EEA.
+
+Sviluppi previsti:
+- collegare le fonti ufficiali di meteo e traffico;
+- usare un motore di routing per mezzi pesanti che eviti direttamente le zone a rischio;
+- adottare i fattori di emissione ufficiali;
+- validare il servizio con imprese esportatrici e con i dati sui sinistri.
+
+## Pubblicazione
+
+Il sito è pubblicato dal workflow [pages.yml](.github/workflows/pages.yml) a ogni push su `main` e ogni 3 ore. Nelle impostazioni del repository deve essere attiva l'opzione **Settings → Pages → Source: «GitHub Actions»**.

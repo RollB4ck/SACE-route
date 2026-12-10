@@ -42,7 +42,7 @@ jobs:
           key: tracciati-${{ github.run_id }}
           restore-keys: tracciati-
 
-      - name: Genera i dati di meteo (modulo B) e traffico (modulo C)
+      - name: Genera i dati di meteo e traffico
         run: |
           python3 meteo/genera_meteo.py
           python3 incidenti/genera_incidenti.py

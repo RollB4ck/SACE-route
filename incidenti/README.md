@@ -1,4 +1,4 @@
-# Modulo C: incidenti, code, cantieri e chiusure
+# Eventi di traffico: incidenti, code, cantieri e chiusure
 
 `genera_incidenti.py` produce `data/live/incidenti.geojson`: gli eventi di traffico che rendono una strada pericolosa o bloccata. Usa il formato comune del progetto (vedi il README principale).
 

@@ -1,4 +1,4 @@
-"""Test del modulo B. Dalla cartella principale: python3 -m unittest discover -s meteo"""
+"""Test del generatore dei rischi meteo. Dalla cartella principale: python3 -m unittest discover -s meteo"""
 
 import json
 import tempfile

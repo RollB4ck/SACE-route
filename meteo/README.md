@@ -1,4 +1,4 @@
-# Modulo B: rischi meteo
+# Rischi meteo
 
 `genera_meteo.py` produce `data/live/meteo.geojson`: le zone d'Italia in cui il meteo rende pericolosa la strada, nel formato comune del progetto (vedi il README principale).
 

@@ -8,8 +8,8 @@ Uso (da qualsiasi cartella):
     python3 frontend/avvia_server.py --no-dati    # non generare meteo e traffico
 
 All'avvio, e poi ogni 30 minuti, controlla i dati di meteo e traffico in
-data/live/: se mancano o hanno più di 3 ore li rigenera con gli script dei
-moduli B (meteo/genera_meteo.py) e C (incidenti/genera_incidenti.py).
+data/live/: se mancano o hanno più di 3 ore li rigenera con gli script
+meteo/genera_meteo.py e incidenti/genera_incidenti.py.
 
 Rispetto a "python3 -m http.server":
 - dice al browser di NON tenere in cache i file, quindi dopo ogni modifica

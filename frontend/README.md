@@ -1,4 +1,4 @@
-# Frontend della mappa (A)
+# Frontend: mappa, scelta del percorso e report
 
 Pagina web che calcola e mostra il percorso più sicuro e meno inquinante tra due località italiane qualsiasi. Sulla mappa ci sono il percorso consigliato, le alternative scartate (con il motivo), le zone di rischio meteo e gli eventi di traffico.
 
@@ -17,7 +17,7 @@ python3 frontend/avvia_server.py
 Su Windows il comando può essere `python` o `py` al posto di `python3`.
 
 Lo script apre da solo il browser su <http://localhost:8000/frontend/>; per fermarlo si preme `Ctrl+C`. Rispetto a `python3 -m http.server`:
-- **genera i dati di meteo e traffico** in `data/live/` con gli script dei moduli B e C, all'avvio e poi ogni 30 minuti se hanno più di 3 ore (la prima volta servono una ventina di secondi per scaricare i tracciati delle autostrade);
+- **genera i dati di meteo e traffico** in `data/live/` con gli script di `meteo/` e `incidenti/`, all'avvio e poi ogni 30 minuti se hanno più di 3 ore (la prima volta servono una ventina di secondi per scaricare i tracciati delle autostrade);
 - dice al browser di **non tenere in cache** i file, quindi dopo ogni aggiornamento del codice basta ricaricare la pagina;
 - serve sempre la cartella giusta, da qualunque cartella venga lanciato;
 - se la porta 8000 è occupata usa la successiva.
@@ -71,13 +71,13 @@ Il server pubblico di OSRM calcola i tempi per un'**auto**. Per i mezzi pesanti 
 - tempo di guida almeno pari a km ÷ velocità media del veicolo (70-75 km/h, vedi `VEICOLI` in `config.js`);
 - soste obbligatorie dell'autista (Reg. CE 561/2006, semplificato): 45' ogni 4h30 di guida, 11 h di riposo dopo 10 h di guida.
 
-CO2 = km × fattore del veicolo × (1 + extra del carico). I fattori sono **indicativi**: quelli ufficiali (ISPRA / EEA) li applicherà il motore di routing del progetto.
+CO2 = km × fattore del veicolo × (1 + extra del carico). I fattori sono **indicativi**: il passo successivo è usare quelli ufficiali (ISPRA / EEA).
 
-**Limiti di OSRM** (motivo per cui resta un motore provvisorio): non conosce i divieti per i mezzi pesanti (altezza, peso, ZTL, divieti festivi), non sa evitare le zone di rischio e per tragitti lunghi spesso dà solo 1 o 2 alternative.
+**Limiti di OSRM**: non conosce i divieti per i mezzi pesanti (altezza, peso, ZTL, divieti festivi), non sa evitare le zone di rischio e per tragitti lunghi spesso dà solo 1 o 2 alternative.
 
 ## Dati di meteo e traffico
 
-La pagina legge `data/live/meteo.geojson` e `data/live/incidenti.geojson`, prodotti dagli script dei moduli B e C ([meteo/](../meteo/README.md), [incidenti/](../incidenti/README.md)). Per ora sono **dati simulati** con orari relativi al momento della generazione, quindi la data di partenza proposta è adesso. Finché `datiSimulati` è `true` in `config.js` (o un file contiene `"simulato": true`) la pagina mostra il bollino «Dati simulati» e il report lo dichiara.
+La pagina legge `data/live/meteo.geojson` e `data/live/incidenti.geojson`, prodotti dagli script di [meteo/](../meteo/README.md) e [incidenti/](../incidenti/README.md). Per ora sono **dati simulati** con orari relativi al momento della generazione, quindi la data di partenza proposta è adesso. Finché `datiSimulati` è `true` in `config.js` (o un file contiene `"simulato": true`) la pagina mostra il bollino «Dati simulati» e il report lo dichiara.
 
 Sotto la legenda la pagina indica quando i dati sono stati generati. Se hanno più di 12 ore (`datiVecchiOre`) compare un avviso: vuol dire che gli script non stanno girando.
 
@@ -112,10 +112,10 @@ frontend/
   package.json        serve solo per lanciare i test
   avvia_server.py     server locale senza cache per provare la pagina
 data/mock/
-  meteo.geojson       zone meteo fisse per i test (formato del modulo B)
-  incidenti.geojson   eventi di traffico fissi per i test (formato del modulo C)
-  percorsi.geojson    tre percorsi Milano → Roma (formato proposto per il routing)
-data/live/            meteo e traffico generati da B e C (non salvati nel repository)
+  meteo.geojson       zone meteo fisse per i test
+  incidenti.geojson   eventi di traffico fissi per i test
+  percorsi.geojson    tre percorsi Milano → Roma (scenario dimostrativo)
+data/live/            meteo e traffico generati (non salvati nel repository)
 ```
 
 ## Test
@@ -134,17 +134,17 @@ Tutto si fa in `js/config.js`:
 
 | Cosa | Chiave | Ora |
 |------|--------|-----|
-| Meteo (B) | `sources.meteo` | `../data/live/meteo.geojson` |
-| Incidenti (C) | `sources.incidenti` | `../data/live/incidenti.geojson` |
-| Dati veri | `datiSimulati` | `true`: mettere `false` quando B e C leggono le fonti vere |
-| Routing del progetto | `routing.progettoUrl` | `null`: quando c'è, compare la voce nel form |
+| Meteo | `sources.meteo` | `../data/live/meteo.geojson` |
+| Incidenti | `sources.incidenti` | `../data/live/incidenti.geojson` |
+| Dati veri | `datiSimulati` | `true`: mettere `false` con le fonti reali |
+| Motore di routing esterno | `routing.progettoUrl` | `null`: quando c'è, compare la voce nel form |
 | Modalità iniziale | `routing.modalita` | `"osrm"` |
 
 Gli elementi dei GeoJSON con gravità sconosciuta, geometria mancante, coordinate fuori dall'Italia (di solito latitudine e longitudine invertite) o date non valide vengono scartati con un avviso (i dettagli sono nella console del browser).
 
-### Formato proposto per il motore di routing del progetto
+### Collegare un motore di routing esterno
 
-Da concordare con chi farà il routing. Il frontend invia una `POST` JSON:
+Con `routing.progettoUrl` la pagina può usare un altro motore di routing, per esempio uno per mezzi pesanti. Gli invia una `POST` JSON:
 
 ```json
 {

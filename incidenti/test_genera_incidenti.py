@@ -1,4 +1,4 @@
-"""Test del modulo C. Dalla cartella principale: python3 -m unittest discover -s incidenti
+"""Test del generatore degli eventi di traffico. Dalla cartella principale: python3 -m unittest discover -s incidenti
 I test non usano la rete: i tracciati sono quelli approssimati."""
 
 import tempfile

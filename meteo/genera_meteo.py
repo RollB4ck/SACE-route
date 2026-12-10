@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Modulo B (meteo) di SACE Route: genera le zone di rischio meteo.
+"""SACE Route, rischi meteo: genera le zone di rischio meteo.
 
 PROTOTIPO: i dati sono SIMULATI. Lo script produce zone di allerta realistiche
 (neve, ghiaccio, nebbia, vento, piogge, allerte idrogeologiche) su aree reali

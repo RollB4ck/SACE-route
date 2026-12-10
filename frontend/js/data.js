@@ -18,7 +18,7 @@ async function fetchJson(url, options) {
   return res.json();
 }
 
-/* ---------- rischi (moduli B e C) ---------- */
+/* ---------- rischi (meteo e traffico) ---------- */
 
 const GEOMETRIE = new Set(["Point", "MultiPoint", "LineString", "MultiLineString", "Polygon", "MultiPolygon"]);
 
