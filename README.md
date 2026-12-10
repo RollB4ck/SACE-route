@@ -2,7 +2,7 @@
 
 **Prototipo funzionante di un servizio di navigazione per il trasporto merci su strada.** Prima della partenza calcola il percorso **più sicuro per il carico**, evitando allerte meteo, incidenti e chiusure attivi quando il camion passerà. Tra i percorsi sicuri sceglie quello con **meno CO2**, e documenta la scelta in un report.
 
-### ▶ Provalo online: https://rollb4ck.github.io/SACE-route/
+### ▶ Provalo online: https://rollb4ck.github.io/SACE-route/frontend/
 
 Funziona in qualsiasi browser, senza installare nulla.
 

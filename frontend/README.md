@@ -6,7 +6,7 @@ Usa [Leaflet](https://leafletjs.com/) (già incluso in `lib/leaflet`, non serve 
 
 ## Come avviarla
 
-**Online** non serve nulla: https://rollb4ck.github.io/SACE-route/ (pubblicata da GitHub Actions, vedi il README principale).
+**Online** non serve nulla: https://rollb4ck.github.io/SACE-route/frontend/ (pubblicata da GitHub Actions, vedi il README principale).
 
 In locale la pagina legge file GeoJSON con `fetch`, quindi va aperta tramite un piccolo server web e non con doppio clic su `index.html`. Dalla cartella principale del repository:
 

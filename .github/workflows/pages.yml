@@ -1,5 +1,5 @@
 # Pubblica SACE Route su GitHub Pages e aggiorna i dati simulati di meteo e
-# traffico ogni 3 ore. Il sito è:  https://<utente>.github.io/<repository>/
+# traffico ogni 3 ore. Il sito è:  https://rollb4ck.github.io/SACE-route/frontend/
 #
 # Per attivarlo (una volta sola): Settings → Pages → Build and deployment →
 # Source: «GitHub Actions». Poi Actions → «Pubblica su GitHub Pages» → Run workflow.
