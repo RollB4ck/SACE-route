@@ -8,13 +8,18 @@
 
 La pagina parte con un esempio Milano → Roma. Si possono scrivere altre località italiane, scegliere veicolo, carico e ora di partenza, cliccare i rischi sulla mappa e scaricare il report in PDF o in JSON. Con «Scenario dimostrativo Milano → Roma» si vede la scelta tra tre percorsi preparati: la A1 viene scartata per la neve sull'Appennino e viene consigliata la Tirrenica.
 
-**Sul proprio computer** (serve solo Python 3):
+**Sul proprio computer** (serve solo [Python 3](https://www.python.org/downloads/), nient'altro da installare):
 
-```bash
-python3 frontend/avvia_server.py
-```
+1. In questa pagina di GitHub: **Code → Download ZIP**, poi estrarre lo ZIP.
+2. Aprire un terminale nella cartella estratta e lanciare:
 
-Lo script genera i dati di meteo e traffico, avvia un server locale e apre il browser. Dettagli in [frontend/README.md](frontend/README.md).
+   ```bash
+   python3 frontend/avvia_server.py
+   ```
+
+   Su Windows il comando può essere `python` o `py` al posto di `python3`.
+
+Lo script genera i dati di meteo e traffico, avvia un server locale e apre il browser. Per fermarlo: `Ctrl+C`. Dettagli in [frontend/README.md](frontend/README.md).
 
 ### Cosa è reale e cosa è simulato
 
