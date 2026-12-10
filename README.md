@@ -141,7 +141,3 @@ Sviluppi previsti:
 - usare un motore di routing per mezzi pesanti che eviti direttamente le zone a rischio;
 - adottare i fattori di emissione ufficiali;
 - validare il servizio con imprese esportatrici e con i dati sui sinistri.
-
-## Pubblicazione
-
-Il sito è pubblicato dal workflow [pages.yml](.github/workflows/pages.yml) a ogni push su `main` e ogni 3 ore. Nelle impostazioni del repository deve essere attiva l'opzione **Settings → Pages → Source: «GitHub Actions»**.
