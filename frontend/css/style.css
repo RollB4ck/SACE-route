@@ -43,13 +43,13 @@ body {
 }
 .topbar h1 { margin: 0; font-size: 1.15rem; }
 .topbar p { margin: 0; font-size: 0.82rem; opacity: 0.8; }
-.mock-badge {
+.badge-simulati {
   display: none;
   padding: 4px 10px; border-radius: 999px;
   background: #ffd43b; color: #3b2f00;
   font-size: 0.78rem; font-weight: 600;
 }
-body.rischi-esempio .mock-badge { display: inline-block; }
+body.dati-simulati .badge-simulati { display: inline-block; }
 
 /* ---------- layout ---------- */
 

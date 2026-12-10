@@ -2,6 +2,46 @@
 
 **SACE Route** è un prototipo di servizio di navigazione su strada pensato per SACE. Calcola il percorso **più sicuro** per un carico merci e, tra i percorsi sicuri, sceglie quello con **meno emissioni di CO2 e di altri inquinanti**.
 
+## Prova il prototipo
+
+**Online:** https://rollb4ck.github.io/SACE-route/ (basta un browser, niente da installare).
+
+La pagina parte con un esempio Milano → Roma. Si possono scrivere altre località italiane, scegliere veicolo, carico e ora di partenza, cliccare i rischi sulla mappa e scaricare il report in PDF o in JSON. Con «Scenario dimostrativo Milano → Roma» si vede la scelta tra tre percorsi preparati: la A1 viene scartata per la neve sull'Appennino e viene consigliata la Tirrenica.
+
+**Sul proprio computer** (serve solo Python 3):
+
+```bash
+python3 frontend/avvia_server.py
+```
+
+Lo script genera i dati di meteo e traffico, avvia un server locale e apre il browser. Dettagli in [frontend/README.md](frontend/README.md).
+
+### Cosa è reale e cosa è simulato
+
+| Parte | Stato | Dove |
+|---|---|---|
+| Mappa, form, report (A) | funzionante | [frontend/](frontend/README.md) |
+| Ricerca delle località | reale (Nominatim, OpenStreetMap) | frontend |
+| Percorsi stradali | reali (OSRM, servizio pubblico gratuito) | frontend |
+| Tempi del camion, soste dell'autista, CO2 | stima con fattori medi | frontend |
+| Allerte meteo (B) | **simulate**: zone realistiche su aree vere d'Italia | [meteo/](meteo/README.md) |
+| Incidenti, code, cantieri, chiusure (C) | **simulati**: eventi realistici sulle autostrade, con deduplica tra fonti | [incidenti/](incidenti/README.md) |
+| Aggiornamento dei dati | automatico ogni 3 ore (GitHub Actions) | [.github/workflows/pages.yml](.github/workflows/pages.yml) |
+
+I dati di B e C sono **inventati ma nel formato definitivo**: per passare alle fonti vere si sostituisce solo la funzione che li produce, il resto non cambia. Sulla pagina un bollino giallo «Dati simulati» lo ricorda, e lo dice anche il report.
+
+### Pubblicazione su GitHub Pages
+
+Il workflow [pages.yml](.github/workflows/pages.yml) parte a ogni push su `main` e ogni 3 ore. Rigenera meteo e traffico, lancia i test e pubblica il sito. Se un test fallisce non pubblica nulla, e online resta l'ultima versione funzionante.
+
+Per attivarlo serve una sola configurazione, fatta dal proprietario del repository:
+
+1. Il repository deve essere **pubblico**, oppure il proprietario deve avere **GitHub Pro**, gratuito con il GitHub Student Developer Pack. GitHub Pages non funziona sui repository privati degli account gratuiti. Attenzione: il **sito** pubblicato è comunque visibile a chiunque abbia il link.
+2. **Settings → Pages → Build and deployment → Source: «GitHub Actions»**.
+3. **Actions → «Pubblica su GitHub Pages» → Run workflow**, oppure un push su `main`.
+
+GitHub sospende i workflow programmati dopo 60 giorni senza attività sul repository: in quel caso basta riattivarlo dalla scheda Actions.
+
 ## Il problema
 
 SACE assicura le imprese italiane che esportano. Se la merce si danneggia per strada, il danno ricade anche sull'impresa assicurata e quindi, indirettamente, su SACE. Oggi SACE valuta il rischio climatico dei Paesi e dei beni fissi delle imprese, ma non ha uno strumento che aiuti a **evitare i rischi durante il trasporto**.
@@ -119,11 +159,13 @@ Tutti i rischi viaggiano come **GeoJSON**, con queste proprietà:
 ## Struttura del repository
 
 ```
-/frontend      → A
-/meteo         → B
-/incidenti     → C
-/routing       → motore di routing + calcolo CO2
-/data/mock     → dati di esempio condivisi
+/frontend            → A: mappa, form, report (vedi frontend/README.md)
+/meteo               → B: genera_meteo.py produce data/live/meteo.geojson
+/incidenti           → C: genera_incidenti.py produce data/live/incidenti.geojson
+/routing             → motore di routing + calcolo CO2 (oggi: OSRM dal frontend)
+/data/mock           → dati di esempio fissi, usati dai test e dallo scenario dimostrativo
+/data/live           → dati generati da B e C (non salvati nel repository)
+/.github/workflows   → pubblicazione automatica su GitHub Pages
 ```
 
 ## Limiti del prototipo

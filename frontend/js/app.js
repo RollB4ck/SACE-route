@@ -39,7 +39,9 @@ const COLORE_ALTERNATIVA = "#868e96";
 
 const stato = {
   rischi: { meteo: [], incidenti: [] },
-  aggiornatoAlle: null,
+  aggiornatoAlle: null, // ultima lettura dei file
+  generati: { meteo: null, incidenti: null }, // campo generato_il dei file
+  simulati: false, // almeno un file dichiara "simulato": true
   percorsiGrezzi: [], // percorsi come arrivano dal routing (servono per rivalutarli)
   percorsi: [], // percorsi valutati e ordinati: il primo è il consigliato
   richiesta: null,
@@ -209,7 +211,7 @@ function disegnaPunti() {
   let a = r?.partenza;
   let b = r?.destinazione;
   if (stato.modalita === "esempio" && stato.percorsi.length) {
-    // nello scenario di esempio i punti sono gli estremi del percorso
+    // nello scenario dimostrativo i punti sono gli estremi del percorso
     const c = stato.percorsi[0].geometry.coordinates;
     a = { lat: c[0][1], lon: c[0][0], nome: r.partenza.testo };
     b = { lat: c[c.length - 1][1], lon: c[c.length - 1][0], nome: r.destinazione.testo };
@@ -383,8 +385,10 @@ function datiReport() {
       carico: CARICHI[r.carico].label,
     },
     calcolo_percorsi: MODALITA[stato.modalita],
-    rischi_di_esempio: CONFIG.rischiDiEsempio,
+    dati_simulati: datiSimulati(),
     rischi_aggiornati_il: stato.aggiornatoAlle?.toISOString() ?? null,
+    meteo_generato_il: stato.generati.meteo,
+    incidenti_generati_il: stato.generati.incidenti,
     criteri: ["sicurezza del carico: blocchi, poi rischi alti, poi rischi medi", "CO2 stimata", "tempo", "distanza"],
     nota: notaMetodo(),
     percorsi: stato.percorsi.map((p) => ({
@@ -424,14 +428,15 @@ function htmlReport(d) {
     : "<p>Nessun rischio attivo lungo il percorso consigliato.</p>";
   return `
     <h1>SACE Route · Report del percorso</h1>
-    <p class="meta">Generato il ${fmtData(d.generato_il)}${d.rischi_di_esempio ? " · <strong>rischi di esempio, non dati reali</strong>" : ""}</p>
+    <p class="meta">Generato il ${fmtData(d.generato_il)}${d.dati_simulati ? " · <strong>meteo e traffico simulati, non sono dati reali</strong>" : ""}</p>
     <table class="kv">
       <tr><th>Partenza</th><td>${esc(d.richiesta.partenza.nome ? nomeBreve(d.richiesta.partenza.nome) : d.richiesta.partenza.testo)}</td></tr>
       <tr><th>Destinazione</th><td>${esc(d.richiesta.destinazione.nome ? nomeBreve(d.richiesta.destinazione.nome) : d.richiesta.destinazione.testo)}</td></tr>
       <tr><th>Partenza prevista</th><td>${fmtData(d.richiesta.ora_partenza)}</td></tr>
       <tr><th>Veicolo · carico</th><td>${esc(d.richiesta.veicolo)} · ${esc(d.richiesta.carico)}</td></tr>
       <tr><th>Calcolo percorsi</th><td>${esc(d.calcolo_percorsi)}</td></tr>
-      <tr><th>Rischi aggiornati il</th><td>${fmtData(d.rischi_aggiornati_il)}</td></tr>
+      <tr><th>Dati meteo generati il</th><td>${fmtData(d.meteo_generato_il)}</td></tr>
+      <tr><th>Dati traffico generati il</th><td>${fmtData(d.incidenti_generati_il)}</td></tr>
     </table>
     <h2>Percorsi valutati</h2>
     <table><thead><tr><th>Percorso</th><th>km</th><th>Tempo</th><th>kg CO2</th><th>Rischi</th><th>Motivo</th></tr></thead>
@@ -536,12 +541,18 @@ function avviso(msg, tipo = "info") {
   $("#avvisi").insertAdjacentHTML("beforeend", `<div class="avviso ${tipo}">${esc(msg)}</div>`);
 }
 
+const datiSimulati = () => CONFIG.datiSimulati || stato.simulati;
+
 // Stato delle sorgenti dati (restano finché non arriva un aggiornamento).
 function mostraStatoDati(messaggi) {
   $("#avvisi-dati").innerHTML = messaggi.map(([m, tipo]) => `<div class="avviso ${tipo}">${esc(m)}</div>`).join("");
-  const quando = stato.aggiornatoAlle ? fmtOra(stato.aggiornatoAlle) : "n.d.";
+  document.body.classList.toggle("dati-simulati", datiSimulati());
+  const date = Object.values(stato.generati).filter(Boolean).map(Date.parse);
+  const generati = date.length ? `generati il ${fmtData(Math.min(...date))}` : "senza data di generazione";
+  const letti = stato.aggiornatoAlle ? fmtOra(stato.aggiornatoAlle) : "n.d.";
   $("#stato-dati").textContent =
-    `Rischi${CONFIG.rischiDiEsempio ? " di esempio" : ""} aggiornati alle ${quando} · si aggiornano ogni ${CONFIG.aggiornamentoMinuti} minuti`;
+    `Dati meteo e traffico${datiSimulati() ? " simulati" : ""} ${generati} · ricontrollati alle ${letti}, ` +
+    `poi ogni ${CONFIG.aggiornamentoMinuti} minuti`;
 }
 
 /* ---------- dati e calcolo ---------- */
@@ -556,6 +567,15 @@ async function caricaRischi() {
       messaggi.push([res.error + vecchi, "errore"]);
     } else {
       stato.rischi[kind] = res.features;
+      stato.generati[kind] = res.generatoIl;
+      if (res.simulato) stato.simulati = true;
+      const ore = res.generatoIl ? (Date.now() - Date.parse(res.generatoIl)) / 3600000 : 0;
+      if (ore > CONFIG.datiVecchiOre) {
+        messaggi.push([
+          `I dati ${kind} sono di ${Math.floor(ore)} ore fa: lo script che li aggiorna non sta girando.`,
+          "warn",
+        ]);
+      }
     }
     if (res.avviso) messaggi.push([res.avviso, "warn"]);
   }
@@ -644,7 +664,7 @@ async function calcola(e) {
     const features = await loadRoutes(richiesta, modalita);
 
     if (modalita === "esempio" && !(/milano/i.test(partenza.testo) && /roma/i.test(destinazione.testo))) {
-      avviso("Lo scenario di esempio ha solo il percorso Milano → Roma. Per altre località scegli «Strade reali».", "warn");
+      avviso("Lo scenario dimostrativo ha solo il percorso Milano → Roma. Per altre località scegli «Strade reali».", "warn");
     }
 
     stato.richiesta = richiesta;
@@ -662,7 +682,7 @@ async function calcola(e) {
   } catch (err) {
     const rete = err instanceof TypeError; // fetch fallita: servizio non raggiungibile
     const msg = rete
-      ? "servizio non raggiungibile (controlla la connessione internet). Puoi usare lo «Scenario di esempio», che funziona anche offline."
+      ? "servizio non raggiungibile (controlla la connessione internet). Puoi usare lo «Scenario dimostrativo», che funziona anche offline."
       : err.message;
     avviso(`Errore nel calcolo del percorso: ${msg}`, "errore");
   } finally {
@@ -681,13 +701,11 @@ async function avvio() {
   const predefinita = modalita[CONFIG.routing.modalita] ? CONFIG.routing.modalita : "osrm";
   popolaSelect($("#modalita"), modalita, predefinita);
 
-  if (CONFIG.rischiDiEsempio) {
-    document.body.classList.add("rischi-esempio");
-    $("#ora_partenza").value = CONFIG.oraPartenzaEsempio;
+  $("#ora_partenza").value = oraLocaleISO();
+  if (CONFIG.datiSimulati) {
+    document.body.classList.add("dati-simulati");
     $("#nota-data").textContent =
-      "Data dello scenario di esempio: i rischi di prova valgono tra il 4 e il 6 dicembre 2026. Prova a partire il 6/12 alle 10:00.";
-  } else {
-    $("#ora_partenza").value = oraLocaleISO();
+      "Le allerte simulate coprono all'incirca le prossime 24 ore: con partenze più lontane i rischi risultano scaduti.";
   }
 
   $("#form-percorso").addEventListener("submit", calcola);

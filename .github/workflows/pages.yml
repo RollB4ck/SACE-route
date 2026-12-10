@@ -1,0 +1,91 @@
+# Pubblica SACE Route su GitHub Pages e aggiorna i dati simulati di meteo e
+# traffico ogni 3 ore. Il sito è:  https://<utente>.github.io/<repository>/
+#
+# Per attivarlo (una volta sola): Settings → Pages → Build and deployment →
+# Source: «GitHub Actions». Poi Actions → «Pubblica su GitHub Pages» → Run workflow.
+
+name: Pubblica su GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 */3 * * *" # ogni 3 ore (orari UTC), al minuto 17
+  workflow_dispatch: # pulsante «Run workflow» nella scheda Actions
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Una pubblicazione alla volta; quella in corso non viene interrotta.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  costruisci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # I tracciati stradali scaricati da OSRM valgono una settimana: tenerli
+      # tra un'esecuzione e l'altra evita di richiederli ogni 3 ore.
+      - name: Recupera i tracciati stradali già scaricati
+        uses: actions/cache@v4
+        with:
+          path: data/live/tracciati_cache.json
+          key: tracciati-${{ github.run_id }}
+          restore-keys: tracciati-
+
+      - name: Genera i dati di meteo (modulo B) e traffico (modulo C)
+        run: |
+          python3 meteo/genera_meteo.py
+          python3 incidenti/genera_incidenti.py
+
+      - name: Test
+        run: |
+          python3 -m unittest discover -s meteo -v
+          python3 -m unittest discover -s incidenti -v
+          cd frontend && npm test
+
+      - name: Prepara il sito
+        run: |
+          mkdir -p _site/data
+          cp -r frontend _site/frontend
+          rm -rf _site/frontend/tests _site/frontend/package.json _site/frontend/avvia_server.py
+          cp -r data/mock _site/data/mock
+          mkdir -p _site/data/live
+          cp data/live/meteo.geojson data/live/incidenti.geojson _site/data/live/
+          cat > _site/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="it">
+          <head>
+            <meta charset="utf-8">
+            <title>SACE Route</title>
+            <meta http-equiv="refresh" content="0; url=frontend/">
+          </head>
+          <body><p><a href="frontend/">Apri SACE Route</a></p></body>
+          </html>
+          HTML
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  pubblica:
+    needs: costruisci
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}frontend/
+    steps:
+      - name: Pubblica
+        id: deploy
+        uses: actions/deploy-pages@v4

@@ -20,16 +20,20 @@ export const CONFIG = {
 
   // Sorgenti dei rischi (GeoJSON nel formato comune, vedi README principale).
   // I percorsi relativi partono da /frontend/index.html.
+  // data/live/ è scritta dagli script dei moduli B (meteo/genera_meteo.py) e
+  // C (incidenti/genera_incidenti.py): in locale li lancia avvia_server.py, su
+  // GitHub Pages il workflow ogni 3 ore. data/mock/ resta per i test.
   sources: {
-    meteo: "../data/mock/meteo.geojson",
-    incidenti: "../data/mock/incidenti.geojson",
+    meteo: "../data/live/meteo.geojson",
+    incidenti: "../data/live/incidenti.geojson",
   },
 
-  // true finché meteo e incidenti sono i file di esempio. In quel caso la data
-  // di partenza proposta è quella dello scenario: con la data di oggi i rischi
-  // di prova risulterebbero già scaduti. Mettere false con i dati veri di B e C.
-  rischiDiEsempio: true,
-  oraPartenzaEsempio: "2026-12-04T08:00",
+  // true finché B e C producono dati simulati: la pagina lo dichiara con un
+  // bollino e nel report. Mettere false quando leggeranno le fonti vere.
+  datiSimulati: true,
+  // Oltre quest'età (dal campo generato_il dei file) i dati sono segnalati
+  // come vecchi: vuol dire che gli script di B e C non stanno girando.
+  datiVecchiOre: 12,
 
   // Ogni quanti minuti rileggere meteo e incidenti.
   aggiornamentoMinuti: 5,
@@ -125,6 +129,6 @@ export const TIPI_METEO = {
 
 export const MODALITA = {
   osrm: "Strade reali, qualsiasi località (OSRM)",
-  esempio: "Scenario di esempio Milano → Roma",
+  esempio: "Scenario dimostrativo Milano → Roma",
   progetto: "Motore di routing SACE Route",
 };

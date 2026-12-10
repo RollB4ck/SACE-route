@@ -6,7 +6,9 @@ Usa [Leaflet](https://leafletjs.com/) (già incluso in `lib/leaflet`, non serve 
 
 ## Come avviarla
 
-La pagina legge file GeoJSON con `fetch`, quindi va aperta tramite un piccolo server web e non con doppio clic su `index.html`. Dalla cartella principale del repository:
+**Online** non serve nulla: https://rollb4ck.github.io/SACE-route/ (pubblicata da GitHub Actions, vedi il README principale).
+
+In locale la pagina legge file GeoJSON con `fetch`, quindi va aperta tramite un piccolo server web e non con doppio clic su `index.html`. Dalla cartella principale del repository:
 
 ```bash
 python3 frontend/avvia_server.py
@@ -15,15 +17,16 @@ python3 frontend/avvia_server.py
 Su Windows il comando può essere `python` o `py` al posto di `python3`.
 
 Lo script apre da solo il browser su <http://localhost:8000/frontend/>; per fermarlo si preme `Ctrl+C`. Rispetto a `python3 -m http.server`:
+- **genera i dati di meteo e traffico** in `data/live/` con gli script dei moduli B e C, all'avvio e poi ogni 30 minuti se hanno più di 3 ore (la prima volta servono una ventina di secondi per scaricare i tracciati delle autostrade);
 - dice al browser di **non tenere in cache** i file, quindi dopo ogni aggiornamento del codice basta ricaricare la pagina;
 - serve sempre la cartella giusta, da qualunque cartella venga lanciato;
 - se la porta 8000 è occupata usa la successiva.
 
-Opzioni: `--porta 8001` per scegliere la porta, `--no-browser` per non aprire il browser.
+Opzioni: `--porta 8001` per scegliere la porta, `--no-browser` per non aprire il browser, `--no-dati` per non generare meteo e traffico.
 
 Se una volta si è aperta la pagina con un altro server, il browser può avere ancora in cache i file vecchi. In quel caso serve un'ultima ricarica forzata (`Ctrl+F5`, su Mac `Cmd+Shift+R`) oppure una finestra in incognito.
 
-In alternativa funzionano anche `python3 -m http.server 8000` dalla cartella principale (ma con il problema della cache) o l'estensione *Live Server* di VS Code.
+In alternativa funzionano anche `python3 -m http.server 8000` dalla cartella principale o l'estensione *Live Server* di VS Code, ma con il problema della cache e lanciando prima a mano `python3 meteo/genera_meteo.py` e `python3 incidenti/genera_incidenti.py`.
 
 ## Serve scaricare OpenStreetMap?
 
@@ -37,7 +40,7 @@ Il file `italy-latest.osm.pbf` e il tile server descritti in `/openstreetmap_til
 2. Scegli **data e ora di partenza**, **veicolo** e **tipo di carico**.
 3. **Calcolo del percorso**:
    - *Strade reali (OSRM)*: percorsi veri tra due punti qualsiasi d'Italia, con fino a 3 alternative;
-   - *Scenario di esempio Milano → Roma*: tre percorsi preparati a mano, funziona anche offline. È utile per mostrare le priorità.
+   - *Scenario dimostrativo Milano → Roma*: tre percorsi preparati a mano, funziona anche senza OSRM. È utile per mostrare le priorità.
 4. Premi **Calcola percorso**.
 
 Puoi anche scegliere i punti **con il tasto destro sulla mappa** (pressione lunga su telefono) e **trascinare i segnaposto A e B**.
@@ -72,11 +75,17 @@ CO2 = km × fattore del veicolo × (1 + extra del carico). I fattori sono **indi
 
 **Limiti di OSRM** (motivo per cui resta un motore provvisorio): non conosce i divieti per i mezzi pesanti (altezza, peso, ZTL, divieti festivi), non sa evitare le zone di rischio e per tragitti lunghi spesso dà solo 1 o 2 alternative.
 
-## Dati di esempio
+## Dati di meteo e traffico
 
-I rischi in `data/mock/` valgono tra il 4 e il 6 dicembre 2026. Per questo, finché `rischiDiEsempio` è `true` in `config.js`, la data di partenza proposta è il **4/12/2026 alle 8:00**. Con la data di oggi sarebbero tutti già scaduti.
+La pagina legge `data/live/meteo.geojson` e `data/live/incidenti.geojson`, prodotti dagli script dei moduli B e C ([meteo/](../meteo/README.md), [incidenti/](../incidenti/README.md)). Per ora sono **dati simulati** con orari relativi al momento della generazione, quindi la data di partenza proposta è adesso. Finché `datiSimulati` è `true` in `config.js` (o un file contiene `"simulato": true`) la pagina mostra il bollino «Dati simulati» e il report lo dichiara.
 
-Lo scenario Milano → Roma mostra le priorità in azione:
+Sotto la legenda la pagina indica quando i dati sono stati generati. Se hanno più di 12 ore (`datiVecchiOre`) compare un avviso: vuol dire che gli script non stanno girando.
+
+Nei dati simulati la neve sul valico appenninico della A1 è sempre attiva: lo «Scenario dimostrativo Milano → Roma» scarta quindi sempre la A1 e consiglia la Tirrenica. Un test controlla questa storia sui dati appena generati, e il simulatore è stato provato su 400 turni diversi.
+
+### Dati fissi di `data/mock/`
+
+Restano per i test automatici e per lo scenario dimostrativo (`percorsi.geojson`). I rischi di `data/mock/` valgono tra il 4 e il 6 dicembre 2026 e mostrano l'effetto della finestra temporale:
 
 | Partenza | A1 | Tirrenica | Adriatica |
 |---|---|---|---|
@@ -103,9 +112,10 @@ frontend/
   package.json        serve solo per lanciare i test
   avvia_server.py     server locale senza cache per provare la pagina
 data/mock/
-  meteo.geojson       zone meteo di esempio (formato del modulo B)
-  incidenti.geojson   eventi di traffico di esempio (formato del modulo C)
+  meteo.geojson       zone meteo fisse per i test (formato del modulo B)
+  incidenti.geojson   eventi di traffico fissi per i test (formato del modulo C)
   percorsi.geojson    tre percorsi Milano → Roma (formato proposto per il routing)
+data/live/            meteo e traffico generati da B e C (non salvati nel repository)
 ```
 
 ## Test
@@ -116,7 +126,7 @@ Servono solo Node.js 20 o successivo, nessuna installazione. Dalla cartella `fro
 npm test
 ```
 
-I test controllano la geometria, la validazione dei dati, la scelta del percorso nello scenario di esempio (anche con la finestra temporale), tempi, CO2 e la conversione della risposta di OSRM. Rilanciateli ogni volta che cambiate la logica o il formato dei dati.
+I test controllano la geometria, la validazione dei dati, la scelta del percorso nello scenario dimostrativo (anche con la finestra temporale), tempi, CO2 e la conversione della risposta di OSRM. `tests/dati_live.test.js` controlla anche i file di `data/live/`, se ci sono: formato comune e storia della demo. Rilanciateli ogni volta che cambiate la logica o il formato dei dati. Su GitHub li lancia il workflow prima di ogni pubblicazione.
 
 ## Collegare i dati veri
 
@@ -124,13 +134,13 @@ Tutto si fa in `js/config.js`:
 
 | Cosa | Chiave | Ora |
 |------|--------|-----|
-| Meteo (B) | `sources.meteo` | `../data/mock/meteo.geojson` |
-| Incidenti (C) | `sources.incidenti` | `../data/mock/incidenti.geojson` |
-| Rischi veri | `rischiDiEsempio` | `true`: mettere `false` con i dati di B e C |
+| Meteo (B) | `sources.meteo` | `../data/live/meteo.geojson` |
+| Incidenti (C) | `sources.incidenti` | `../data/live/incidenti.geojson` |
+| Dati veri | `datiSimulati` | `true`: mettere `false` quando B e C leggono le fonti vere |
 | Routing del progetto | `routing.progettoUrl` | `null`: quando c'è, compare la voce nel form |
 | Modalità iniziale | `routing.modalita` | `"osrm"` |
 
-Gli elementi dei GeoJSON con gravità sconosciuta, geometria mancante o date non valide vengono scartati con un avviso (i dettagli sono nella console del browser).
+Gli elementi dei GeoJSON con gravità sconosciuta, geometria mancante, coordinate fuori dall'Italia (di solito latitudine e longitudine invertite) o date non valide vengono scartati con un avviso (i dettagli sono nella console del browser).
 
 ### Formato proposto per il motore di routing del progetto
 

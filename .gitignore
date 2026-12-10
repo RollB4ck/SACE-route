@@ -1,0 +1,23 @@
+# Dati generati dagli script di meteo e traffico (in locale li crea
+# frontend/avvia_server.py, su GitHub Pages il workflow): non vanno nel repository.
+data/live/
+
+# Python
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+
+# Chiavi delle API (TomTom, HERE...): mai nel repository
+.env
+.env.*
+
+# Sistema operativo ed editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Cartella costruita dal workflow di GitHub Pages
+_site/

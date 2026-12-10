@@ -22,6 +22,22 @@ async function fetchJson(url, options) {
 
 const GEOMETRIE = new Set(["Point", "MultiPoint", "LineString", "MultiLineString", "Polygon", "MultiPolygon"]);
 
+// Riquadro largo attorno all'Italia ([lon, lat] come in GeoJSON). Serve a
+// scoprire l'errore più comune nei dati: latitudine e longitudine invertite.
+const ITALIA = { lonMin: 5, lonMax: 20, latMin: 35, latMax: 48 };
+
+function* posizioni(c) {
+  if (typeof c?.[0] === "number") yield c;
+  else if (Array.isArray(c)) for (const x of c) yield* posizioni(x);
+}
+
+function fuoriItalia(coordinates) {
+  for (const [lon, lat] of posizioni(coordinates)) {
+    if (!(lon >= ITALIA.lonMin && lon <= ITALIA.lonMax && lat >= ITALIA.latMin && lat <= ITALIA.latMax)) return true;
+  }
+  return false;
+}
+
 // Controlla ogni elemento del GeoJSON: quelli non validi vengono scartati
 // (con il motivo) invece di rompere la mappa.
 export function validaRischi(data, kind) {
@@ -32,6 +48,7 @@ export function validaRischi(data, kind) {
     const g = f?.geometry;
     let errore = null;
     if (!g || !GEOMETRIE.has(g.type) || !Array.isArray(g.coordinates)) errore = "geometria mancante o non valida";
+    else if (fuoriItalia(g.coordinates)) errore = "coordinate fuori dall'Italia (latitudine e longitudine invertite?)";
     else if (!Object.hasOwn(GRAVITA, String(p.gravita))) errore = `gravità "${p.gravita}" non valida`;
     else if (p.inizio && isNaN(Date.parse(p.inizio))) errore = `data di inizio "${p.inizio}" non valida`;
     else if (p.fine && isNaN(Date.parse(p.fine))) errore = `data di fine "${p.fine}" non valida`;
@@ -56,15 +73,18 @@ export async function loadRisks(kind) {
     if (data?.type !== "FeatureCollection") throw new Error("il file non è una FeatureCollection GeoJSON");
     const { features, scartati } = validaRischi(data, kind);
     if (scartati.length) console.warn(`Elementi scartati dai dati ${kind}:`, scartati);
+    const generatoIl = Date.parse(data.generato_il) ? data.generato_il : null;
     return {
       features,
       error: null,
       avviso: scartati.length
         ? `${scartati.length} elementi dei dati ${kind} scartati perché non validi (dettagli nella console del browser)`
         : null,
+      generatoIl,
+      simulato: data.simulato === true,
     };
   } catch (err) {
-    return { features: [], error: `Dati ${kind} non disponibili (${err.message})`, avviso: null };
+    return { features: [], error: `Dati ${kind} non disponibili (${err.message})`, avviso: null, generatoIl: null, simulato: false };
   }
 }
 
@@ -237,7 +257,7 @@ export async function loadRoutes(richiesta, modalita) {
   return percorsiEsempio(data, richiesta);
 }
 
-// Scenario di esempio: i valori del file sono per un autoarticolato.
+// Scenario dimostrativo: i valori del file sono per un autoarticolato.
 // Tempi e CO2 vengono ricalcolati per il veicolo e il carico scelti: i tempi
 // dal tempo di un'auto (durata_auto_min), come per OSRM.
 export function percorsiEsempio(data, richiesta) {

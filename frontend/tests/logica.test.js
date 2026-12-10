@@ -71,6 +71,15 @@ test("validazione: scarta gli elementi non validi", () => {
   assert.equal(features[0].properties.categoria, "incidente");
 });
 
+test("validazione: scarta le coordinate fuori dall'Italia (lat e lon invertite)", () => {
+  const punto = (coordinates) => ({ type: "Feature", geometry: { type: "Point", coordinates }, properties: { gravita: "media" } });
+  const linea = { type: "Feature", geometry: { type: "LineString", coordinates: [[9.19, 45.46], [45.9, 9.3]] }, properties: { gravita: "alta" } };
+  const { features, scartati } = validaRischi({ features: [punto([9.19, 45.46]), punto([45.46, 9.19]), linea] }, "incidenti");
+  assert.equal(features.length, 1);
+  assert.equal(scartati.length, 2);
+  assert.match(scartati[0], /fuori dall'Italia/);
+});
+
 test("i dati di esempio sono tutti validi", () => {
   assert.equal(validaRischi(mock("meteo.geojson"), "meteo").scartati.length, 0);
   assert.equal(validaRischi(mock("incidenti.geojson"), "incidenti").scartati.length, 0);
